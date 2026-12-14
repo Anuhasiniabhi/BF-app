@@ -175,6 +175,10 @@ body.v-cat #bannerWrap,body.v-cat #categories{display:none}
 .overlay{z-index:50!important}.pdv{z-index:40!important}.toast{z-index:90!important}
 body{font-size:16px}.muted{font-size:14px!important}.details h3{font-size:16px!important}.cat .nm,.cat.pc .nm{font-size:16px!important}.subcats .sc{font-size:15px!important}.stock{font-size:14px!important}.add,.step,.wide2{font-size:16px}
 .wapd{display:block;text-align:center;text-decoration:none;margin-top:10px;background:#fff;color:#167c43!important;border:2px solid #167c43;border-radius:10px;padding:13px;font-weight:bold}
+.actions{gap:6px!important}.actions button{display:flex!important;flex-direction:column;align-items:center;min-width:58px;padding:4px 6px;font-size:13px!important;font-weight:bold}
+.actions button::before{content:"";display:block;width:26px;height:26px;margin-bottom:2px;background:center/contain no-repeat}
+.actions [data-act=account]::before{background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f3dcab' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7'/%3E%3C/svg%3E")}.actions [data-act=wishlist]::before{background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f3dcab' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.800-8 11-8 11z'/%3E%3C/svg%3E")}.actions [data-act=cart]::before{background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f3dcab' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 8h14l-1 12H6L5 8z'/%3E%3Cpath d='M9 8V6a3 3 0 0 1 6 0v2'/%3E%3C/svg%3E")}
+.actions button{white-space:nowrap}
 </style>
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 </head><body>
