@@ -284,7 +284,7 @@ function renderSubs() {
 function inCat(p, c) { return !c || p.cat === c || kids(c).some(k => k.name === p.cat); }
 function visible() {
   const q = $("filter").value.trim().toLowerCase(), s = $("sort").value;
-  const l = state.products.filter(p => inCat(p, state.cat) && (!q || ((p.name || "") + " " + (p.cat || "")).toLowerCase().includes(q)) && (!state.offers || discount(p) > 0));
+  const l = state.products.filter(p => inCat(p, state.cat) && (!q || ((p.name || "") + " " + (p.cat || "")).toLowerCase().includes(q)) && (!state.offers || discount(p) > 0 || p.cat === "Offers"));
   if (s === "low") l.sort((a, b) => a.price - b.price);
   else if (s === "high") l.sort((a, b) => b.price - a.price);
   else if (state.offers) l.sort((a, b) => discount(b) - discount(a));
@@ -330,7 +330,7 @@ function refreshActions(id) { const p = find(id); if (!p) return; document.query
 function go(sel) { $(sel).scrollIntoView({behavior: "smooth"}); }
 /* ---------- pages: every view has its own link (#/categories, #/c/Name, #/p/ID ...) ---------- */
 state.view = "home";
-const catHash = n => n ? "#/c/" + encodeURIComponent(n) : "#/all";
+const catHash = n => n === "Offers" ? "#/offers" : n ? "#/c/" + encodeURIComponent(n) : "#/all";
 function nav(h) { if (location.hash === h) route(); else location.hash = h; }
 function pickCat(name) { nav(catHash(name)); }
 function runSearch() { state.searchText = $("search").value.trim(); if (!state.searchText) return nav("#/all"); nav("#/search"); }
