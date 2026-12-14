@@ -609,7 +609,7 @@ function trackHtml(o) {
   const at = {"new": 1, "payment pending": 1, "paid": 1, "packed": 2, "shipped": 3, "delivered": 4}[o.status] || 1;
   const paid = o.pay === "paid" || o.status === "paid" || (o.mode === "online" && ["packed", "shipped", "delivered"].includes(o.status));
   const payTxt = o.mode === "online" || o.mode === "upi" ? (paid ? "Payment received" : "Waiting for payment check") : (o.status === "delivered" ? "Paid on delivery" : "Pay on delivery");
-  const trk = o.trackingNo ? `<div class="trk">${esc(o.courier || "Courier")} tracking number: <b>${esc(o.trackingNo)}</b>${/^https:\/\//.test(o.trackUrl || "") ? ` · <a href="${esc(o.trackUrl)}" target="_blank" rel="noopener">Track parcel</a>` : ""}</div>` : "";
+  const trk = o.trackingNo ? `<div class="trk">${esc(o.courier || "Courier")} tracking number: <b>${esc(o.trackingNo)}</b>${` · <a href="${esc(/^https:\/\//.test(o.trackUrl || "") ? o.trackUrl : "https://t.17track.net/en#nums=" + encodeURIComponent(o.trackingNo))}" target="_blank" rel="noopener">Track parcel</a>`}</div>` : "";
   return `<div class="steps">${STEPS.map((t, i) => `<div class="st${i < at ? " done" : ""}"><i></i><span>${t}</span></div>`).join("")}</div><div class="trk">${payTxt}</div>${trk}`;
 }
 async function drawAccount() {
