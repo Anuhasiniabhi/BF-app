@@ -172,6 +172,7 @@ body.v-cat #bannerWrap,body.v-cat #categories{display:none}
 .infotop{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #b88a4466;padding-bottom:10px;margin-bottom:6px}.infotop h2{margin:0;font:bold 22px Georgia,serif;color:#f3dcab}
 .infotop button{border:1px solid #b88a44;background:none;color:#f3dcab;border-radius:8px;width:38px;height:38px;font-size:18px;cursor:pointer}
 .infobox .ab{color:#f1e1cf;line-height:1.7;font-size:15px}.infobox .ab p{margin:10px 0}.infobox .ab ul{padding-left:20px;margin:8px 0}.infobox .ab li{margin:6px 0}.infobox .ab b{color:#f3dcab}
+.overlay{z-index:50!important}.pdv{z-index:40!important}.toast{z-index:90!important}
 </style>
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 </head><body>
@@ -324,8 +325,9 @@ function visible() {
   else if (state.offers) l.sort((a, b) => discount(b) - discount(a));
   return l;
 }
+const soldOut = p => p.stock === false || p.qty === 0;
 function actions(p) {
-  if (p.stock === false) return `<button class="add" disabled>Sold out</button>`;
+  if (soldOut(p)) return `<button class="add" disabled>Sold out</button>`;
   const n = qty(p.id);
   if (!n) return `<button class="add" data-act="add" data-id="${esc(p.id)}">＋ Add to Cart</button>`;
   return `<div class="step"><button data-act="dec" data-id="${esc(p.id)}" aria-label="Remove one">−</button><span aria-live="polite">${n}</span><button data-act="inc" data-id="${esc(p.id)}" aria-label="Add one">＋</button></div>`;
@@ -433,7 +435,7 @@ function drawPd() {
       <h1>${esc(p.name)}</h1>
       <div id="pdRate"></div>
       <div class="pdprice"><span class="price">${money(p.price)}</span>${p.mrp > p.price ? `<s>${money(p.mrp)}</s><span class="off">${off}% OFF</span>` : ""}</div>
-      <div class="stock ${p.stock === false ? "out" : "in"}">${p.stock === false ? "Sold out" : "In stock"}</div>
+      <div class="stock ${soldOut(p) ? "out" : "in"}">${soldOut(p) ? "Sold out" : (Number.isFinite(p.qty) && p.qty <= 5 ? "Only " + p.qty + " left" : "In stock")}</div>
       ${p.desc ? `<h3>Product description</h3><p class="desc">${esc(p.desc)}</p>` : ""}
       <div class="pdact"><div data-actions="${esc(p.id)}" style="flex:1">${actions(p)}</div><button class="heart2" data-act="wish" data-id="${esc(p.id)}" aria-label="Save to wishlist">${w ? "♥" : "♡"}</button></div>
       <button class="wide2" data-act="cart">View cart &amp; checkout</button>
@@ -509,13 +511,14 @@ $("slides").addEventListener("scroll", () => { const s = $("slides"), i = Math.r
 renderBanners();
 /* ---------- cart / wishlist drawer ---------- */
 function openDrawer(mode) { state.mode = mode; $("overlay").style.display = "block"; document.body.classList.add("lock"); drawDrawer(); }
-function closeDrawer() { $("overlay").style.display = "none"; document.body.classList.remove("lock"); }
+function closeDrawer() { const done = state.mode === "done"; $("overlay").style.display = "none"; document.body.classList.remove("lock"); if (done) { state.mode = ""; nav("/"); window.scrollTo(0, 0); } }
 function updateBadges() {
   const n = itemCount();
   $("count").textContent = n; $("floatcount").textContent = n; $("pdCartN").textContent = n;
   $("wcount").textContent = state.wish.length ? `(${state.wish.length})` : "";
 }
 function setQty(id, n) {
+  const pp = find(id); if (pp && Number.isFinite(pp.qty) && n > pp.qty) { n = pp.qty; toast(pp.qty > 0 ? "Only " + pp.qty + " available" : "Sold out"); }
   if (n <= 0) delete state.cart[id]; else state.cart[id] = n;
   store.set("cart", state.cart); updateBadges(); refreshActions(id);
   if ($("overlay").style.display === "block") { if (state.mode === "cart") drawLines(); else if (state.mode === "wish") drawWishList(); }
@@ -661,7 +664,7 @@ function showDone(o, payText, mainText) {
   $("dBody").innerHTML = `<div class="center"><div class="okmark">✓</div><h2 style="font:bold 24px Georgia;color:var(--wine);margin:0">Thank you, ${esc(o.name.split(" ")[0])}!</h2>
     <p style="color:#666;line-height:1.6">Your order of <b>${money(o.total)}</b> is saved. ${esc(mainText)}.<br>${state.user ? " You can see it any time under My Account." : ""} Send the details on WhatsApp so we can confirm it quickly.</p>
     <a class="btn" style="display:block;border-radius:8px;text-decoration:none;padding:13px;text-align:center" target="_blank" rel="noopener" href="${esc(waLink(orderText(o, payText)))}">Send on WhatsApp</a>
-    <button class="wide wa" data-act="close">Continue shopping</button></div>`;
+    <button class="wide wa" data-act="close">Go to home page</button></div>`;
 }
 async function place() {
   const items = cartItems(); if (!items.length) return;
