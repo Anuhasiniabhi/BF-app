@@ -154,6 +154,17 @@ footer{background:linear-gradient(180deg,#2a0511,#1c030b);border-top:2px solid v
 .helpfab{position:fixed;left:14px;bottom:18px;z-index:30;display:flex;flex-direction:column;gap:10px}
 .helpfab a{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;color:#fff;box-shadow:0 4px 14px #0007;text-decoration:none}
 #waFloat{background:#25d366}#callFloat{background:#b88a44}
+
+/* v11: pages + header fix */
+header{z-index:20}
+body.v-cats #bannerWrap,body.v-cats #products{display:none}
+body.v-cat #bannerWrap,body.v-cat #categories{display:none}
+.crumb{font-size:13px;color:#d8b79c;margin:0 0 10px}.crumb:empty{display:none}.crumb a{color:#f3dcab;text-decoration:none;font-weight:bold}
+.seeall{color:#f3dcab;font-weight:bold;font-size:14px;text-decoration:none;border-bottom:1px solid #b88a44}
+.vall{text-align:center;margin-top:22px}.vall[hidden]{display:none}.vall a{display:inline-block;background:var(--gold);color:#fff;text-decoration:none;font-weight:bold;padding:13px 30px;border-radius:99px;box-shadow:0 4px 14px #0006}
+.cat.sq.sk{background:#4a0c20;box-shadow:none;animation:pulse 1.2s infinite alternate}@keyframes pulse{to{opacity:.55}}
+@media(max-width:850px){header{position:relative}.subcats{position:static}}
+@media(max-width:850px){.helpfab{left:auto;right:14px;bottom:84px;gap:8px}.helpfab a{width:44px;height:44px}}
 </style>
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 </head><body>
@@ -163,11 +174,11 @@ footer{background:linear-gradient(180deg,#2a0511,#1c030b);border-top:2px solid v
 
 <div class="slider" id="bannerWrap"><div class="slides" id="slides"></div><div class="dots" id="dots"></div></div>
 
-<main><section class="wrap" id="categories"><div class="head"><h2>Shop by Category</h2><span class="muted">Find your favourites</span></div><div class="cats" id="cats"></div></section>
-<section class="wrap" id="products"><div class="head"><h2 id="ptitle">Popular Products</h2><span class="muted" id="result"></span></div>
+<main><section class="wrap" id="categories"><div class="head"><h2 id="catsTitle">Shop by Category</h2><a class="seeall" href="#/categories">See all</a></div><div class="cats" id="cats"></div></section>
+<section class="wrap" id="products"><div class="crumb" id="crumb"></div><div class="head"><h2 id="ptitle">Popular Products</h2><span class="muted" id="result"></span></div>
 <div class="subcats" id="subcats" hidden></div>
 <div class="tools"><input id="filter" placeholder="Search products..." aria-label="Filter products"><select id="catfilter" aria-label="Category"><option value="">All categories</option></select><select id="sort" aria-label="Sort"><option value="">Featured</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option></select></div>
-<div class="products" id="grid" aria-live="polite"></div></section></main>
+<div class="products" id="grid" aria-live="polite"></div><div class="vall" id="vall" hidden><a href="#/all">View all products</a></div></section></main>
 
 <section class="benefits"><div><b>Delivery Support</b><span class="muted" id="bDel"></span></div><div><b>Secure Shopping</b><span class="muted">UPI, card or cash on delivery</span></div><div><b>Gift-ready Finds</b><span class="muted">Make every moment special</span></div><div><b>Friendly Support</b><span class="muted">We're happy to help</span></div></section>
 <section class="wrap about" id="about"><div class="head" style="justify-content:center"><h2>About Us</h2></div><p id="aboutText"></p></section>
@@ -254,9 +265,10 @@ function catList() {
 function renderCats() {
   const l = catList();
   $("cats").innerHTML = l.map(c => `<button class="cat sq${state.cat === c.name ? " on" : ""}" data-act="cat" data-cat="${esc(c.name)}"><i>${c.image ? `<img class="bg" src="${esc(c.image)}" alt="" loading="lazy" decoding="async"><img class="fg" src="${esc(c.image)}" alt="" loading="lazy" decoding="async">` : `<b>${esc(c.name.trim().charAt(0).toUpperCase())}</b>`}</i><b class="nm">${esc(c.name)}</b></button>`).join("");
-  $("mainnav").innerHTML = `<a href="#" data-act="home" class="${!state.cat && !state.offers && !$("filter").value ? "on" : ""}">Home</a>`
+  if (!state.catsLoaded) $("cats").innerHTML = Array.from({length: 6}, () => `<div class="cat sq sk"></div>`).join("");
+  $("mainnav").innerHTML = `<a href="#" data-act="home" class="${state.view === "home" ? "on" : ""}">Home</a>`
     + l.slice(0, 5).map(c => `<a href="#" data-act="cat" data-cat="${esc(c.name)}" class="${state.cat === c.name ? "on" : ""}">${esc(c.name)}</a>`).join("")
-    + `<a href="#" data-act="offers" class="${state.offers ? "on" : ""}">Offers</a><a href="#" data-act="goto" data-to="footer">Contact</a>`;
+    + `<a href="#/categories" class="${state.view === "cats" ? "on" : ""}">All Categories</a><a href="#" data-act="offers" class="${state.offers ? "on" : ""}">Offers</a><a href="#" data-act="goto" data-to="footer">Contact</a>`;
   $("footCats").innerHTML = l.slice(0, 6).map(c => `<button class="fl" data-act="cat" data-cat="${esc(c.name)}">${esc(c.name)}</button>`).join("");
   const sel = $("catfilter"), keep = state.cat;
   sel.innerHTML = `<option value="">All categories</option>` + l.map(c => `<option value="${esc(c.name)}">${esc(c.name)}</option>` + kids(c.name).map(k => `<option value="${esc(k.name)}">&nbsp;&nbsp;- ${esc(k.label || k.name)}</option>`).join("")).join("");
@@ -301,8 +313,14 @@ function card(p) {
 }
 function render() {
   if (!state.loaded) return;
-  const l = visible();
-  $("ptitle").textContent = state.offers ? "Offers" : state.cat ? (catParent(state.cat) ? catParent(state.cat) + " - " + catLabel(state.cat) : state.cat) : "Popular Products";
+  let l = visible();
+  const home = state.view === "home" && !$("filter").value.trim(), full = l.length;
+  if (home) l = l.slice(0, 8);
+  $("ptitle").textContent = state.offers ? "Offers" : state.cat ? catLabel(state.cat) : state.view === "home" ? "Popular Products" : $("filter").value.trim() ? "Search results" : "All Products";
+  const par = catParent(state.cat), cr = [`<a href="#/">Home</a>`];
+  if (state.view !== "home") { cr.push(`<a href="#/categories">Categories</a>`); if (par) cr.push(`<a href="#/c/${encodeURIComponent(par)}">${esc(par)}</a>`); }
+  $("crumb").innerHTML = state.view === "home" ? "" : cr.join(" / ");
+  $("vall").hidden = !(home && full > 8);
   $("result").innerHTML = state.offers ? `${l.length} products · <span class="fnote"><button data-act="home">Clear</button></span>` : `${l.length} product${l.length === 1 ? "" : "s"}`;
   $("grid").innerHTML = l.length ? l.map(card).join("") : `<div class="msgbox"><h3>${state.products.length ? "No matching products" : "Products are coming soon"}</h3><p>${state.products.length ? "Try a different word or category." : "Owner: add products from admin.html."}</p></div>`;
 }
@@ -310,24 +328,51 @@ const msg = (h, t) => { $("grid").innerHTML = `<div class="msgbox"><h3>${h}</h3>
 function skeleton() { $("grid").innerHTML = Array.from({length: 8}, () => `<div class="product sk"><div class="pic"></div><i></i><i></i></div>`).join(""); }
 function refreshActions(id) { const p = find(id); if (!p) return; document.querySelectorAll(`[data-actions="${CSS.escape(id)}"]`).forEach(el => el.innerHTML = actions(p)); }
 function go(sel) { $(sel).scrollIntoView({behavior: "smooth"}); }
-function pickCat(name, scroll) { state.cat = name; state.offers = false; $("filter").value = ""; $("search").value = ""; renderCats(); render(); if (scroll) go("products"); }
-function runSearch() { state.cat = ""; state.offers = false; $("filter").value = $("search").value; renderCats(); render(); go("products"); }
+/* ---------- pages: every view has its own link (#/categories, #/c/Name, #/p/ID ...) ---------- */
+state.view = "home";
+const catHash = n => n ? "#/c/" + encodeURIComponent(n) : "#/all";
+function nav(h) { if (location.hash === h) route(); else location.hash = h; }
+function pickCat(name) { nav(catHash(name)); }
+function runSearch() { state.searchText = $("search").value.trim(); if (!state.searchText) return nav("#/all"); nav("#/search"); }
+function route() {
+  const h = location.hash || "#/", m = h.match(/^#\/(\w*)\/?(.*)$/) || [], k = m[1] || "", arg = m[2] ? decodeURIComponent(m[2]) : "";
+  if (k === "p") {
+    if (!state.loaded) { state.wantPd = arg; return; }
+    state.wantPd = null;
+    if (state.pd !== arg) openPd(arg, true);
+    return;
+  }
+  if (state.pd) closePd(true);
+  state.offers = false; state.cat = "";
+  if (k === "categories") state.view = "cats";
+  else if (k === "c") { state.view = "cat"; state.cat = arg; }
+  else if (k === "all") state.view = "cat";
+  else if (k === "offers") { state.view = "cat"; state.offers = true; }
+  else if (k === "search") { state.view = "cat"; $("filter").value = state.searchText || ""; }
+  else state.view = "home";
+  if (k !== "search") { $("filter").value = ""; $("search").value = ""; }
+  document.body.classList.remove("v-home", "v-cats", "v-cat"); document.body.classList.add("v-" + state.view);
+  $("catsTitle").textContent = state.view === "cats" ? "All Categories" : "Shop by Category";
+  renderCats(); render();
+  const key = k + "/" + arg; if (key !== state.lastKey) window.scrollTo(0, 0); state.lastKey = key;
+}
+addEventListener("hashchange", route);
 
 /* ---------- product page ---------- */
-function openPd(id) {
-  if (!find(id)) return;
+function openPd(id, fromRoute) {
+  if (!find(id)) { if (fromRoute) nav("#/"); return; }
   state.pd = id; state.rate = myReview(id)?.rating || 0;
   $("pdv").hidden = false; document.body.classList.add("lock"); $("pdv").scrollTop = 0;
-  try { history.pushState({pd: 1}, ""); } catch (e) {}
+  if (!fromRoute) { state.pdPushed = true; location.hash = "#/p/" + encodeURIComponent(id); }
   drawPd();
 }
 function closePd(fromPop) {
   if (!state.pd) return;
   state.pd = null; $("pdv").hidden = true;
   if ($("overlay").style.display !== "block") document.body.classList.remove("lock");
-  if (!fromPop && history.state && history.state.pd) { try { history.back(); } catch (e) {} }
+  if (!fromPop) { if (state.pdPushed) { state.pdPushed = false; history.back(); } else location.replace("#/"); }
+  else state.pdPushed = false;
 }
-addEventListener("popstate", () => closePd(true));
 function recHtml(p) {
   const words = n => new Set((n || "").toLowerCase().split(/[^a-z0-9]+/).filter(w => w.length > 3));
   const mine = words(p.name);
@@ -639,13 +684,13 @@ document.addEventListener("click", e => {
     case "logout": signOut(auth).then(() => { toast("Logged out"); closeDrawer(); }); break;
     case "wishlist": openDrawer("wish"); break;
     case "close": case "overlay": closeDrawer(); break;
-    case "cat": pickCat(t.dataset.cat, true); break;
-    case "home": pickCat("", false); scrollTo({top: 0, behavior: "smooth"}); break;
-    case "offers": state.offers = true; state.cat = ""; $("filter").value = ""; $("search").value = ""; renderCats(); render(); go("products"); break;
-    case "shop": go("products"); break;
-    case "goto": go(t.dataset.to); break;
+    case "cat": pickCat(t.dataset.cat); break;
+    case "home": nav("#/"); break;
+    case "offers": nav("#/offers"); break;
+    case "shop": nav("#/all"); break;
+    case "goto": if (t.dataset.to === "categories") nav("#/categories"); else go(t.dataset.to); break;
     case "search": runSearch(); break;
-    case "banner": { const c = t.dataset.cat || bannerCat(t.dataset.kw); if (c) pickCat(c, true); else go("products"); break; }
+    case "banner": { const c = t.dataset.cat || bannerCat(t.dataset.kw); if (c) pickCat(c); else nav("#/all"); break; }
     case "slide": $("slides").scrollTo({left: Number(t.dataset.i) * $("slides").clientWidth, behavior: "smooth"}); break;
     case "open": openPd(id); break;
     case "pdclose": case "pdbg": closePd(); break;
@@ -659,17 +704,18 @@ document.addEventListener("click", e => {
 addEventListener("keydown", e => { if (e.key === "Escape") { if ($("overlay").style.display === "block") closeDrawer(); else closePd(); } });
 $("search").addEventListener("keydown", e => { if (e.key === "Enter") runSearch(); });
 $("filter").addEventListener("input", () => { state.offers = false; if ($("filter").value.trim()) state.cat = ""; renderCats(); render(); });
-$("catfilter").addEventListener("change", e => pickCat(e.target.value, false));
+$("catfilter").addEventListener("change", e => pickCat(e.target.value));
 $("sort").addEventListener("change", render);
 
 /* ---------- data ---------- */
-skeleton(); updateBadges(); renderCats();
+try { history.scrollRestoration = "manual"; } catch (e) {}
+skeleton(); updateBadges(); renderCats(); route();
 if (!db || Object.values(firebaseConfig).some(v => String(v).includes("PASTE_HERE"))) {
   msg("Shop setup is not finished", "Paste your Firebase details into index.html (the EDIT THIS SECTION part).");
 } else {
   setTimeout(() => { if (!state.loaded) msg("Cannot reach the product database", "Check that Firestore Database is created and the rules are published, then refresh."); }, 8000);
   const byOrder = (a, b) => (a.order ?? 999) - (b.order ?? 999) || (a.createdAt?.seconds || 0) - (b.createdAt?.seconds || 0);
-  onSnapshot(collection(db, "categories"), s => { state.categories = s.docs.map(d => ({id: d.id, ...d.data()})).sort(byOrder); renderCats(); renderBanners(); }, () => {});
+  onSnapshot(collection(db, "categories"), s => { state.categories = s.docs.map(d => ({id: d.id, ...d.data()})).sort(byOrder); state.catsLoaded = true; renderCats(); renderBanners(); render(); }, () => { state.catsLoaded = true; renderCats(); });
   onSnapshot(collection(db, "reviews"), s => { state.reviews = s.docs.map(d => ({id: d.id, ...d.data()})); if (state.loaded) render(); drawPdReviews(); }, () => {});
   onSnapshot(collection(db, "banners"), s => { state.banners = s.docs.map(d => ({id: d.id, ...d.data()})).filter(b => b.image).sort(byOrder); renderBanners(); }, () => {});
   onSnapshot(collection(db, "products"), snap => {
@@ -678,7 +724,7 @@ if (!db || Object.values(firebaseConfig).some(v => String(v).includes("PASTE_HER
     Object.keys(state.cart).forEach(id => { if (!find(id)) delete state.cart[id]; });
     state.wish = state.wish.filter(id => find(id));
     store.set("cart", state.cart); store.set("wish", state.wish);
-    renderCats(); render(); updateBadges(); if (state.pd) { if (find(state.pd)) { const p = find(state.pd); document.querySelectorAll(`[data-actions="${CSS.escape(p.id)}"]`).forEach(el => el.innerHTML = actions(p)); } else closePd(); }
+    renderCats(); render(); updateBadges(); if (state.wantPd) route(); if (state.pd) { if (find(state.pd)) { const p = find(state.pd); document.querySelectorAll(`[data-actions="${CSS.escape(p.id)}"]`).forEach(el => el.innerHTML = actions(p)); } else closePd(); }
     if ($("overlay").style.display === "block") { if (state.mode === "cart") drawLines(); else if (state.mode === "wish") drawWishList(); }
   }, err => {
     state.loaded = true;
