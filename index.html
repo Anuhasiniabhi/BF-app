@@ -45,6 +45,14 @@
 .pic img{object-fit:contain!important}
 @media(max-width:850px){.cats{grid-template-columns:repeat(2,1fr);gap:12px}.cat.sq .nm{font-size:14px;padding:22px 9px 9px}}
 @media(max-width:480px){.cat.sq{border-radius:14px}}
+.subcats{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none}.subcats[hidden]{display:none}
+.subcats .sc{flex:none;border:1.5px solid var(--gold);background:#fff;color:var(--wine);font:bold 14px Arial,sans-serif;padding:9px 16px;border-radius:99px;cursor:pointer}
+.subcats .sc.on{background:var(--wine);color:#fff;border-color:var(--wine)}
+.steps{display:flex;margin:12px 0 4px}.steps .st{flex:1;text-align:center;font-size:11px;color:#8a7a70;position:relative}
+.steps .st i{display:block;width:14px;height:14px;border-radius:50%;background:#e4d6ba;margin:0 auto 5px;position:relative;z-index:1}
+.steps .st:not(:first-child)::before{content:"";position:absolute;top:6px;left:-50%;width:100%;height:3px;background:#e4d6ba}
+.steps .st.done i,.steps .st.done:not(:first-child)::before{background:var(--wine)}.steps .st.done{color:var(--wine);font-weight:bold}
+.trk{font-size:13px;margin-top:6px;color:#4a3a30}.trk a{color:var(--wine);font-weight:bold}
 /* added so the page works for real */
 [hidden]{display:none!important}
 body.lock{overflow:hidden}
@@ -130,6 +138,7 @@ nav{display:flex;gap:25px;padding:14px;border-bottom:1px solid #eee;overflow:aut
 
 <main><section class="wrap" id="categories"><div class="head"><h2>Shop by Category</h2><span class="muted">Find your favourites</span></div><div class="cats" id="cats"></div></section>
 <section class="wrap" id="products"><div class="head"><h2 id="ptitle">Popular Products</h2><span class="muted" id="result"></span></div>
+<div class="subcats" id="subcats" hidden></div>
 <div class="tools"><input id="filter" placeholder="Search products..." aria-label="Filter products"><select id="catfilter" aria-label="Category"><option value="">All categories</option></select><select id="sort" aria-label="Sort"><option value="">Featured</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option></select></div>
 <div class="products" id="grid" aria-live="polite"></div></section></main>
 
@@ -201,11 +210,16 @@ let toastTimer;
 function toast(text) { const t = $("toast"); t.textContent = text; t.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2300); }
 
 /* ---------- categories, nav, filters ---------- */
+function catAll() { return state.categories.filter(c => c.name); }
+function kids(name) { return catAll().filter(c => c.parent === name); }
+function catLabel(name) { const c = catAll().find(c => c.name === name); return c ? (c.label || c.name) : (name || ""); }
+function catParent(name) { const c = catAll().find(c => c.name === name); return c && c.parent ? c.parent : ""; }
 function catList() {
   const out = [], seen = new Set();
-  if (state.categories.length) state.categories.forEach(c => { if (c.name && !seen.has(c.name)) { seen.add(c.name); out.push({name: c.name, image: c.image || "", emoji: ""}); } });
+  if (state.categories.length) state.categories.forEach(c => { if (c.name && !c.parent && !seen.has(c.name)) { seen.add(c.name); out.push({name: c.name, image: c.image || "", emoji: ""}); } });
   else DEFAULT_CATS.forEach(([n, e]) => { seen.add(n); out.push({name: n, image: "", emoji: e}); });
-  state.products.forEach(p => { if (p.cat && !seen.has(p.cat)) { seen.add(p.cat); out.push({name: p.cat, image: "", emoji: ""}); } });
+  const all = new Set(catAll().map(c => c.name));
+  state.products.forEach(p => { if (p.cat && !seen.has(p.cat) && !all.has(p.cat)) { seen.add(p.cat); out.push({name: p.cat, image: "", emoji: ""}); } });
   return out;
 }
 function renderCats() {
@@ -216,12 +230,20 @@ function renderCats() {
     + `<a href="#" data-act="offers" class="${state.offers ? "on" : ""}">Offers</a><a href="#" data-act="goto" data-to="footer">Contact</a>`;
   $("footCats").innerHTML = l.slice(0, 6).map(c => `<button class="fl" data-act="cat" data-cat="${esc(c.name)}">${esc(c.name)}</button>`).join("");
   const sel = $("catfilter"), keep = state.cat;
-  sel.innerHTML = `<option value="">All categories</option>` + l.map(c => `<option value="${esc(c.name)}">${esc(c.name)}</option>`).join("");
-  sel.value = l.some(c => c.name === keep) ? keep : "";
+  sel.innerHTML = `<option value="">All categories</option>` + l.map(c => `<option value="${esc(c.name)}">${esc(c.name)}</option>` + kids(c.name).map(k => `<option value="${esc(k.name)}">&nbsp;&nbsp;- ${esc(k.label || k.name)}</option>`).join("")).join("");
+  sel.value = (l.some(c => c.name === keep) || catAll().some(c => c.name === keep)) ? keep : "";
+  renderSubs();
 }
+function renderSubs() {
+  const el = $("subcats"); if (!el) return;
+  const top = catParent(state.cat) || state.cat, ks = top ? kids(top) : [];
+  el.innerHTML = ks.length ? `<button class="sc${state.cat === top ? " on" : ""}" data-act="cat" data-cat="${esc(top)}">All ${esc(top)}</button>` + ks.map(k => `<button class="sc${state.cat === k.name ? " on" : ""}" data-act="cat" data-cat="${esc(k.name)}">${esc(k.label || k.name)}</button>`).join("") : "";
+  el.hidden = !ks.length;
+}
+function inCat(p, c) { return !c || p.cat === c || kids(c).some(k => k.name === p.cat); }
 function visible() {
   const q = $("filter").value.trim().toLowerCase(), s = $("sort").value;
-  const l = state.products.filter(p => (!state.cat || p.cat === state.cat) && (!q || ((p.name || "") + " " + (p.cat || "")).toLowerCase().includes(q)) && (!state.offers || discount(p) > 0));
+  const l = state.products.filter(p => inCat(p, state.cat) && (!q || ((p.name || "") + " " + (p.cat || "")).toLowerCase().includes(q)) && (!state.offers || discount(p) > 0));
   if (s === "low") l.sort((a, b) => a.price - b.price);
   else if (s === "high") l.sort((a, b) => b.price - a.price);
   else if (state.offers) l.sort((a, b) => discount(b) - discount(a));
@@ -244,14 +266,14 @@ function card(p) {
   const w = state.wish.includes(p.id), off = discount(p);
   return `<article class="product"><button class="heart" data-act="wish" data-id="${esc(p.id)}" aria-pressed="${w}" aria-label="${w ? "Remove from wishlist" : "Add to wishlist"}">${w ? "♥" : "♡"}</button>
     <div class="pic" data-act="open" data-id="${esc(p.id)}">${pic(p)}</div>
-    <div class="details"><h3 data-act="open" data-id="${esc(p.id)}">${esc(p.name)}</h3><div class="muted">${esc(p.cat || "")}</div>${ratingLine(p.id)}
+    <div class="details"><h3 data-act="open" data-id="${esc(p.id)}">${esc(p.name)}</h3><div class="muted">${esc(catLabel(p.cat))}</div>${ratingLine(p.id)}
       <div class="bottom"><div class="prow"><span class="price">${money(p.price)}</span>${p.mrp > p.price ? `<s>${money(p.mrp)}</s><span class="off">${off}% OFF</span>` : ""}</div>
       <div data-actions="${esc(p.id)}">${actions(p)}</div></div></div></article>`;
 }
 function render() {
   if (!state.loaded) return;
   const l = visible();
-  $("ptitle").textContent = state.offers ? "Offers" : state.cat ? state.cat : "Popular Products";
+  $("ptitle").textContent = state.offers ? "Offers" : state.cat ? (catParent(state.cat) ? catParent(state.cat) + " - " + catLabel(state.cat) : state.cat) : "Popular Products";
   $("result").innerHTML = state.offers ? `${l.length} products · <span class="fnote"><button data-act="home">Clear</button></span>` : `${l.length} product${l.length === 1 ? "" : "s"}`;
   $("grid").innerHTML = l.length ? l.map(card).join("") : `<div class="msgbox"><h3>${state.products.length ? "No matching products" : "Products are coming soon"}</h3><p>${state.products.length ? "Try a different word or category." : "Owner: add products from admin.html."}</p></div>`;
 }
@@ -293,7 +315,7 @@ function drawPd() {
   $("pdBody").innerHTML = `<div class="pdgrid">
     <div class="pdimg">${p.image ? `<img src="${esc(p.image)}" alt="${esc(p.name)}">` : `<img class="phl" src="${LOGO}" alt="">`}</div>
     <div class="pdinfo">
-      <span class="chip">${esc(p.cat || "General")}</span>
+      <span class="chip">${esc(catLabel(p.cat) || "General")}</span>
       <h1>${esc(p.name)}</h1>
       <div id="pdRate"></div>
       <div class="pdprice"><span class="price">${money(p.price)}</span>${p.mrp > p.price ? `<s>${money(p.mrp)}</s><span class="off">${off}% OFF</span>` : ""}</div>
@@ -463,6 +485,15 @@ async function login() {
   catch (e) { toast(e.code === "auth/popup-closed-by-user" || e.code === "auth/cancelled-popup-request" ? "Login cancelled" : e.code === "auth/popup-blocked" ? "Please allow pop-ups, or open the shop in Chrome." : "Could not log in. Please try again."); }
 }
 const STATUS_TXT = {"new": ["Order received", ""], "payment pending": ["Payment pending", ""], "paid": ["Paid", "ok"], "packed": ["Packed", "ok"], "shipped": ["On the way", "ok"], "delivered": ["Delivered", "ok"], "cancelled": ["Cancelled", "bad"], "payment cancelled": ["Payment cancelled", "bad"]};
+const STEPS = ["Order placed", "Packed", "On the way", "Delivered"];
+function trackHtml(o) {
+  if (o.status === "cancelled" || o.status === "payment cancelled") return "";
+  const at = {"new": 1, "payment pending": 1, "paid": 1, "packed": 2, "shipped": 3, "delivered": 4}[o.status] || 1;
+  const paid = o.pay === "paid" || o.status === "paid" || (o.mode === "online" && ["packed", "shipped", "delivered"].includes(o.status));
+  const payTxt = o.mode === "online" || o.mode === "upi" ? (paid ? "Payment received" : "Waiting for payment check") : (o.status === "delivered" ? "Paid on delivery" : "Pay on delivery");
+  const trk = o.trackingNo ? `<div class="trk">${esc(o.courier || "Courier")} tracking number: <b>${esc(o.trackingNo)}</b>${/^https:\/\//.test(o.trackUrl || "") ? ` · <a href="${esc(o.trackUrl)}" target="_blank" rel="noopener">Track parcel</a>` : ""}</div>` : "";
+  return `<div class="steps">${STEPS.map((t, i) => `<div class="st${i < at ? " done" : ""}"><i></i><span>${t}</span></div>`).join("")}</div><div class="trk">${payTxt}</div>${trk}`;
+}
 async function drawAccount() {
   $("dTitle").textContent = "My Account";
   if (!state.user) {
@@ -477,7 +508,7 @@ async function drawAccount() {
     const l = s.docs.map(d => ({id: d.id, ...d.data()})).sort((a, b) => (b.createdAt?.seconds || 9e9) - (a.createdAt?.seconds || 9e9));
     $("myOrders").outerHTML = `<div id="myOrders">` + (l.length ? l.map(o => {
       const st = STATUS_TXT[o.status] || [o.status, ""], when = o.createdAt?.seconds ? new Date(o.createdAt.seconds * 1000).toLocaleDateString("en-IN", {day: "numeric", month: "short", year: "numeric"}) : "Just now";
-      return `<div class="ord"><div class="r"><b>${money(o.total)} · ${o.mode === "online" ? "Online" : "Cash on delivery"}</b><span class="chip ${st[1]}">${esc(st[0])}</span></div><div class="muted">${esc(when)}</div><div>${(o.items || []).map(i => `${esc(i.name)} × ${esc(i.qty)}`).join("<br>")}</div></div>`;
+      return `<div class="ord"><div class="r"><b>${money(o.total)} · ${o.mode === "online" ? "Online" : "Cash on delivery"}</b><span class="chip ${st[1]}">${esc(st[0])}</span></div><div class="muted">${esc(when)} · Order ${esc(o.id.slice(0, 6).toUpperCase())}</div><div>${(o.items || []).map(i => `${esc(i.name)} × ${esc(i.qty)}`).join("<br>")}</div>${trackHtml(o)}</div>`;
     }).join("") : `<p class="muted" style="font-size:14px">No orders yet. Your next order will appear here.</p>`) + `</div>`;
   } catch (e) {
     if ($("myOrders")) $("myOrders").textContent = "Could not load your orders right now.";
