@@ -296,6 +296,7 @@ const WHATSAPP   = "919489190666";                 // WhatsApp number with 91, n
 const CALL_NUMBER = "918610461607";                // call support number with 91
 const SHOP_EMAIL = "";                             // optional
 // Order alert email (EmailJS). Fill these 3 after making a free account at emailjs.com. Leave as is to switch it off.
+const ADMIN_URL = "https://anuhasiniabhi.github.io/abhi/";   // your admin page address
 const EMAILJS = {service: "service_xxxxxxx", template: "template_xxxxxxx", key: "xxxxxxxxxxxxxxxx"};
 const RAZORPAY_KEY_ID = "rzp_test_xxxxxxxxxxxx";   // Razorpay Key ID (test first, then live)
 const DELIVERY_CHARGE = 40;
@@ -734,7 +735,7 @@ function notifyOrder(o, id, payText) {
   try {
     const items = o.items.map(i => `${i.name} x ${i.qty} = ${money(i.price * i.qty)}`).join("\n");
     fetch("https://api.emailjs.com/api/v1.0/email/send", {method: "POST", keepalive: true, headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({service_id: EMAILJS.service, template_id: EMAILJS.template, user_id: EMAILJS.key, template_params: {order_code: "BFO-" + id.slice(0, 6).toUpperCase(), total: money(o.total), pay: payText, name: o.name, phone: o.phone, address: o.address, items}})}).catch(() => {});
+      body: JSON.stringify({service_id: EMAILJS.service, template_id: EMAILJS.template, user_id: EMAILJS.key, template_params: {order_code: "BFO-" + id.slice(0, 6).toUpperCase(), total: money(o.total), pay: payText, name: o.name, phone: o.phone, address: o.address, items, link: ADMIN_URL + "?order=" + id}})}).catch(() => {});
   } catch (e) {}
 }
 async function place() {
