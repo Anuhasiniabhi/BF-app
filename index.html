@@ -250,7 +250,7 @@ header.small .brand b{font-size:21px!important}
 .botov{position:fixed;inset:0;z-index:59;background:transparent}
 .botov[hidden]{display:none}
 .catstrip{background:#2c0614;border-bottom:1px solid #b88a4466;overflow:hidden;white-space:nowrap;height:30px;display:flex;align-items:center}
-.catstrip[hidden]{display:none}
+.catstrip[hidden],#bannerWrap[hidden]+.catstrip{display:none}
 .cstrack{display:inline-flex;align-items:center;will-change:transform;animation:csmove 40s linear infinite}
 .cstrack span{color:#f3dcab;font-size:13px;letter-spacing:.3px;padding:0 10px}
 .cstrack span.sub{color:#e9d3ab;opacity:.85}
@@ -262,10 +262,10 @@ header.small .brand b{font-size:21px!important}
 <button id="langBtn" class="langbtn" aria-label="Change language"></button>
 <div class="top" id="topMsg">Welcome to Bhagavan Fancy</div>
 <header><a class="brand" href="#" data-act="home"><img class="logo" src="" data-logo alt="Bhagavan Fancy logo" width="52" height="52"><div><b>Bhagavan Fancy</b><small>A store of feelings and emotions</small></div></a><div class="search"><input id="search" placeholder="Search studs, chains, makeup..." aria-label="Search products"><button data-act="search">Search</button></div><div class="actions"><button data-act="account" id="acctBtn">Login</button><button data-act="wishlist">Wishlist <span id="wcount"></span></button><button data-act="cart">Cart <span id="count">0</span></button></div></header>
-<div class="catstrip" id="catStrip" aria-hidden="true"><div class="cstrack" id="csTrack"></div></div>
 <nav id="mainnav"></nav>
 
 <div class="slider" id="bannerWrap"><div class="slides" id="slides"></div><button class="arw prev" data-act="slideprev" aria-label="Previous banner">&#8249;</button><button class="arw next" data-act="slidenext" aria-label="Next banner">&#8250;</button><div class="dots" id="dots"></div></div>
+<div class="catstrip" id="catStrip" aria-hidden="true"><div class="cstrack" id="csTrack"></div></div>
 <main><section class="wrap" id="categories"><div class="head"><h2 id="catsTitle">Shop by Category</h2><a class="seeall" href="/categories">See all</a></div><div class="cats" id="cats"></div></section>
 
 <section class="wrap" id="products"><div class="crumb" id="crumb"></div><div class="head"><h2 id="ptitle">Popular Products</h2><span class="muted" id="result"></span></div>
