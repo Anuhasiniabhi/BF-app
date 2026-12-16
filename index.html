@@ -407,6 +407,10 @@ function visible() {
   return l;
 }
 const soldOut = p => p.stock === false || p.qty === 0;
+const CA = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+const enc = n => { let r = ""; n = n - 1; for (let i = 0; i < 3; i++) { r = CA[n % 32] + r; n = Math.floor(n / 32); } return r; };
+const dec = c => { let n = 0; for (const ch of c.toUpperCase()) { const i = CA.indexOf(ch); if (i < 0) return NaN; n = n * 32 + i; } return n + 1; };
+const pcode = p => Number.isInteger(p.scode) && p.scode > 0 && p.scode <= 32768 ? "SK" + enc(p.scode) : "";
 function actions(p) {
   if (soldOut(p)) return `<button class="add" disabled>Sold out</button>`;
   const n = qty(p.id);
@@ -516,6 +520,7 @@ function drawPd() {
     <div class="pdinfo">
       <span class="chip">${esc(catLabel(p.cat) || "General")}</span>
       <h1>${esc(p.name)}</h1>
+      ${pcode(p) ? `<div class="muted" style="font-size:13px;margin:-2px 0 6px">Product code: <b>${esc(pcode(p))}</b></div>` : ""}
       <div id="pdRate"></div>
       <div class="pdprice"><span class="price">${money(p.price)}</span>${p.mrp > p.price ? `<s>${money(p.mrp)}</s><span class="off">${off}% OFF</span>` : ""}</div>
       <div class="stock ${soldOut(p) ? "out" : "in"}">${soldOut(p) ? "Sold out" : (Number.isFinite(p.qty) && p.qty <= 5 ? "Only " + p.qty + " left" : "In stock")}</div>
@@ -898,7 +903,15 @@ const botL = () => (typeof LANG !== "undefined" && LANG === "ta") ? BOT.ta : BOT
 const botTok = t => (t.toLowerCase().match(/[a-z0-9]+/g) || []).map(w => w.length > 3 && w.endsWith("s") ? w.slice(0, -1) : w);
 function botAdd(cls, html) { const d = document.createElement("div"); d.className = "m " + cls; d.innerHTML = html; $("botM").appendChild(d); $("botM").scrollTop = $("botM").scrollHeight; d.querySelectorAll("img").forEach(i => i.onload = () => { $("botM").scrollTop = $("botM").scrollHeight; }); return d; }
 function botChips(list) { document.querySelectorAll("#botM .q").forEach(x => x.remove()); const d = document.createElement("div"); d.className = "q"; list.forEach(t => { const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.onclick = () => { d.remove(); botAsk(t); }; d.appendChild(b); }); $("botM").appendChild(d); $("botM").scrollTop = 1e9; }
+let botLast = null;
+function botCloseAll() { $("botP").hidden = true; $("botOv").hidden = true; }
+function botCheckout(p) {
+  if (p) { if (soldOut(p)) return botAdd("b", esc(p.name) + " is sold out right now."); setQty(p.id, Math.max(1, qty(p.id))); botLast = p; }
+  if (!itemCount()) return botAdd("b", "Your cart is empty. Tell me the product code or name to order.");
+  botAdd("b", "Opening checkout. Please log in if asked, fill your address and pay."); setTimeout(() => { botCloseAll(); openDrawer("cart"); }, 500);
+}
 function botProducts(list) {
+  if (list.length) botLast = list[0];
   const d = document.createElement("div"); d.className = "m b";
   list.slice(0, 5).forEach(p => { const b = document.createElement("button"); b.type = "button"; b.className = "pc"; b.textContent = `${p.name} · ${money(p.price)}${soldOut(p) ? " (sold out)" : ""}`; b.onclick = () => { $("botP").hidden = true; $("botOv").hidden = true; nav("/p/" + p.id); }; d.appendChild(b); });
   $("botM").appendChild(d); $("botM").scrollTop = 1e9;
@@ -920,6 +933,13 @@ async function botOrders(L) {
 }
 function botLocal(q) {
   const L = botL(), t = q.toLowerCase(), has = r => r.test(t);
+  const cm = t.match(/\bsk[\s-]?([2-9a-hj-km-np-z]{3})\b/);
+  const byCode = cm ? state.products.find(p => p.scode === dec(cm[1])) : null;
+  const wantOrder = /\b(order|buy|purchase|checkout|check out|pay)\b/.test(t);
+  if (cm && !byCode) return botAdd("b", "I could not find that product code. Please check it and try again.");
+  if (byCode) { if (wantOrder) return botCheckout(byCode); botAdd("b", esc(L.found(1))); return botProducts([byCode]); }
+  if (/\b(check ?out|pay now|proceed to pay)\b/.test(t) || /^(pay|payment)$/.test(t.trim())) return botCheckout(null);
+  if (botLast && /\b(order|buy)\b.*\b(this|it|that|one)\b/.test(t)) return botCheckout(botLast);
   if (has(/how.*(order|buy)|order pann|how to|epdi|eppadi/)) return botAdd("b", esc(L.how));
   if (has(/order|track|parcel|courier|shipped|status|where is|ஆர்டர்|பார்சல்|எங்கே/)) return botOrders(L);
   if (has(/deliver|shipping|ship|how long|days|charge|டெலிவரி|அனுப்ப/)) return botAdd("b", esc(L.delivery));
