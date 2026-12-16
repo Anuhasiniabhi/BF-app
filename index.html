@@ -894,7 +894,7 @@ const BOT = {
 const botL = () => (typeof LANG !== "undefined" && LANG === "ta") ? BOT.ta : BOT.en;
 const botTok = t => (t.toLowerCase().match(/[a-z0-9]+/g) || []).map(w => w.length > 3 && w.endsWith("s") ? w.slice(0, -1) : w);
 function botAdd(cls, html) { const d = document.createElement("div"); d.className = "m " + cls; d.innerHTML = html; $("botM").appendChild(d); $("botM").scrollTop = 1e9; return d; }
-function botChips(list) { const d = document.createElement("div"); d.className = "q"; list.forEach(t => { const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.onclick = () => { d.remove(); botAsk(t); }; d.appendChild(b); }); $("botM").appendChild(d); $("botM").scrollTop = 1e9; }
+function botChips(list) { document.querySelectorAll("#botM .q").forEach(x => x.remove()); const d = document.createElement("div"); d.className = "q"; list.forEach(t => { const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.onclick = () => { d.remove(); botAsk(t); }; d.appendChild(b); }); $("botM").appendChild(d); $("botM").scrollTop = 1e9; }
 function botProducts(list) {
   const d = document.createElement("div"); d.className = "m b";
   list.slice(0, 5).forEach(p => { const b = document.createElement("button"); b.type = "button"; b.className = "pc"; b.textContent = `${p.name} · ${money(p.price)}${soldOut(p) ? " (sold out)" : ""}`; b.onclick = () => { $("botP").hidden = true; nav("/p/" + p.id); }; d.appendChild(b); });
@@ -929,13 +929,15 @@ function botLocal(q) {
 }
 async function botAsk(q) {
   q = q.trim().slice(0, 300); if (!q) return;
+  document.querySelectorAll("#botM .q").forEach(x => x.remove());
   botAdd("u", esc(q));
   if (BOT_URL) {
     const w = botAdd("b", "…");
-    try { const r = await fetch(BOT_URL, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({question: q, lang: botL() === BOT.ta ? "ta" : "en"})}); const j = await r.json(); if (j && j.answer) { w.textContent = j.answer; return; } } catch (e) {}
+    try { const r = await fetch(BOT_URL, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({question: q, lang: botL() === BOT.ta ? "ta" : "en"})}); const j = await r.json(); if (j && j.answer) { w.textContent = j.answer; botChips(botL().chips); return; } } catch (e) {}
     w.remove();
   }
-  botLocal(q);
+  await botLocal(q);
+  botChips(botL().chips);
 }
 function botInit() {
   const p = document.createElement("div"); p.className = "botp"; p.id = "botP"; p.hidden = true;
