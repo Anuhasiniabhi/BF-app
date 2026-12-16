@@ -205,7 +205,7 @@ header.small .search input,header.small .search button{padding-top:5px!important
 .botp[hidden]{display:none}
 .botp .bh{background:linear-gradient(180deg,#4a0c20,#33071a);color:#f3dcab;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;font-weight:700}
 .botp .bh button{background:none;border:0;color:#f3dcab;font-size:22px;cursor:pointer;line-height:1}
-.botp .bm{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:8px;background:#fbf6ea}
+.botp .bm{flex:1;min-height:0;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:8px;background:#fbf6ea}
 .botp .m{max-width:88%;padding:8px 11px;border-radius:12px;font-size:14px;line-height:1.4;white-space:pre-wrap;word-break:break-word}
 .botp .m.b{background:#fff;border:1px solid #e4d6ba;align-self:flex-start}.botp .m.u{background:#5b0f26;color:#fff;align-self:flex-end}
 .botp .q{display:flex;flex-wrap:wrap;gap:6px;align-self:flex-start}
@@ -246,6 +246,9 @@ header.small .brand b{font-size:21px!important}
 .pdimg{background:#2a0511!important}
 .pdimg img{max-height:58vh!important}
 @media(max-width:850px){.pdimg img{max-height:50vh!important}}
+.botp{overscroll-behavior:contain}
+.botov{position:fixed;inset:0;z-index:59;background:transparent;touch-action:none}
+.botov[hidden]{display:none}
 </style>
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 </head><body>
@@ -893,26 +896,32 @@ const BOT = {
 };
 const botL = () => (typeof LANG !== "undefined" && LANG === "ta") ? BOT.ta : BOT.en;
 const botTok = t => (t.toLowerCase().match(/[a-z0-9]+/g) || []).map(w => w.length > 3 && w.endsWith("s") ? w.slice(0, -1) : w);
-function botAdd(cls, html) { const d = document.createElement("div"); d.className = "m " + cls; d.innerHTML = html; $("botM").appendChild(d); $("botM").scrollTop = 1e9; return d; }
+function botAdd(cls, html) { const d = document.createElement("div"); d.className = "m " + cls; d.innerHTML = html; $("botM").appendChild(d); $("botM").scrollTop = $("botM").scrollHeight; d.querySelectorAll("img").forEach(i => i.onload = () => { $("botM").scrollTop = $("botM").scrollHeight; }); return d; }
 function botChips(list) { document.querySelectorAll("#botM .q").forEach(x => x.remove()); const d = document.createElement("div"); d.className = "q"; list.forEach(t => { const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.onclick = () => { d.remove(); botAsk(t); }; d.appendChild(b); }); $("botM").appendChild(d); $("botM").scrollTop = 1e9; }
 function botProducts(list) {
   const d = document.createElement("div"); d.className = "m b";
-  list.slice(0, 5).forEach(p => { const b = document.createElement("button"); b.type = "button"; b.className = "pc"; b.textContent = `${p.name} · ${money(p.price)}${soldOut(p) ? " (sold out)" : ""}`; b.onclick = () => { $("botP").hidden = true; nav("/p/" + p.id); }; d.appendChild(b); });
+  list.slice(0, 5).forEach(p => { const b = document.createElement("button"); b.type = "button"; b.className = "pc"; b.textContent = `${p.name} · ${money(p.price)}${soldOut(p) ? " (sold out)" : ""}`; b.onclick = () => { $("botP").hidden = true; $("botOv").hidden = true; nav("/p/" + p.id); }; d.appendChild(b); });
   $("botM").appendChild(d); $("botM").scrollTop = 1e9;
 }
 async function botOrders(L) {
   if (!state.user) return botAdd("b", esc(L.login));
   try {
-    const s = await getDocs(query(collection(db, "orders"), where("uid", "==", state.user.uid)));
-    const l = s.docs.map(d => ({id: d.id, ...d.data()})).sort((a, b) => (b.createdAt?.seconds || 9e9) - (a.createdAt?.seconds || 9e9)).slice(0, 3);
+    const sn = await getDocs(query(collection(db, "orders"), where("uid", "==", state.user.uid)));
+    const l = sn.docs.map(d => ({id: d.id, ...d.data()})).filter(o => o.status !== "cancelled" && o.status !== "payment cancelled").sort((x, y) => (y.createdAt?.seconds || 9e9) - (x.createdAt?.seconds || 9e9)).slice(0, 3);
     if (!l.length) return botAdd("b", esc(L.none));
-    l.forEach(o => { const st = (STATUS_TXT[o.status] || [o.status])[0]; botAdd("b", `<b>Order ${esc(o.id.slice(0, 6).toUpperCase())}</b> · ${money(o.total)}\n${esc(st)}` + (o.courier ? `\n${esc(o.courier)}${o.trackingNo ? " · " + esc(o.trackingNo) : ""}` : "") + (o.trackUrl || o.trackingNo ? "" : "")); });
+    botAdd("b", botL() === BOT.ta ? "உங்கள் சமீபத்திய ஆர்டர்கள்:" : (l.length === 1 ? "Your latest order:" : "Your latest orders:"));
+    l.forEach(o => {
+      const st = (STATUS_TXT[o.status] || [o.status])[0];
+      const items = (o.items || []).map(i => { const p = state.products.find(x => x.id === i.id), im = p && p.image ? `<img src="${esc(p.image)}" alt="" style="width:42px;height:42px;object-fit:contain;background:#fffdf8;border:1px solid #e4d6ba;border-radius:8px;flex:none">` : `<span style="width:42px;height:42px;flex:none;border:1px solid #e4d6ba;border-radius:8px;background:#f3e9d2"></span>`; return `<div style="display:flex;gap:8px;align-items:center;margin-top:6px">${im}<span>${esc(i.name)} × ${esc(i.qty)}</span></div>`; }).join("");
+      const trk = o.trackingNo ? `<div style="margin-top:6px">${esc(o.courier || "Courier")}: <b>${esc(o.trackingNo)}</b> · <a href="${esc(/^https:\/\//.test(o.trackUrl || "") ? o.trackUrl : "https://t.17track.net/en#nums=" + encodeURIComponent(o.trackingNo))}" target="_blank" rel="noopener">Track parcel</a></div>` : "";
+      botAdd("b", `<b>SBA-${esc(o.id.slice(0, 6).toUpperCase())}</b> · ${money(o.total)}<div style="color:#167c43;font-weight:700">${esc(st)}</div>${items}${trk}`);
+    });
   } catch (e) { botAdd("b", "Could not load your orders right now."); }
 }
 function botLocal(q) {
   const L = botL(), t = q.toLowerCase(), has = r => r.test(t);
   if (has(/how.*(order|buy)|order pann|how to|epdi|eppadi/)) return botAdd("b", esc(L.how));
-  if (has(/order|track|parcel|courier|shipped|where is|ஆர்டர்|பார்சல்|எங்கே/)) return botOrders(L);
+  if (has(/order|track|parcel|courier|shipped|status|where is|ஆர்டர்|பார்சல்|எங்கே/)) return botOrders(L);
   if (has(/deliver|shipping|ship|how long|days|charge|டெலிவரி|அனுப்ப/)) return botAdd("b", esc(L.delivery));
   if (has(/return|refund|damage|replace|exchange|திரும்ப|சேதம்|பணம் திரும்ப/)) return botAdd("b", esc(L.returns));
   if (has(/pay|upi|cod|cash|card|gpay|பணம்|செலுத்/)) return botAdd("b", esc(L.pay));
@@ -943,9 +952,14 @@ function botInit() {
   const p = document.createElement("div"); p.className = "botp"; p.id = "botP"; p.hidden = true;
   p.innerHTML = `<div class="bh"><span>Help · உதவி</span><button type="button" id="botX" aria-label="Close">×</button></div><div class="bm" id="botM"></div><form id="botF"><input id="botI" maxlength="300" placeholder="Ask a question..." autocomplete="off"><button type="submit">Send</button></form>`;
   document.body.appendChild(p);
+  const ov = document.createElement("div"); ov.className = "botov"; ov.id = "botOv"; ov.hidden = true; document.body.appendChild(ov);
+  const closeBot = e => { if (e) { e.preventDefault(); e.stopPropagation(); } p.hidden = true; ov.hidden = true; };
+  ov.addEventListener("click", closeBot); ov.addEventListener("touchstart", closeBot, {passive: false});
+  ov.addEventListener("wheel", e => e.preventDefault(), {passive: false}); ov.addEventListener("touchmove", e => e.preventDefault(), {passive: false});
+  p.addEventListener("click", e => e.stopPropagation());
   let first = true;
-  $("botBtn").onclick = () => { p.hidden = !p.hidden; if (!p.hidden) { if (first) { first = false; botAdd("b", esc(botL().hi)); botChips(botL().chips); } setTimeout(() => $("botI").focus(), 50); } };
-  $("botX").onclick = () => { p.hidden = true; };
+  $("botBtn").onclick = () => { p.hidden = !p.hidden; ov.hidden = p.hidden; if (!p.hidden) { if (first) { first = false; botAdd("b", esc(botL().hi)); botChips(botL().chips); } setTimeout(() => $("botI").focus(), 50); } };
+  $("botX").onclick = () => { p.hidden = true; ov.hidden = true; };
   $("botF").onsubmit = e => { e.preventDefault(); const v = $("botI").value; $("botI").value = ""; botAsk(v); };
 }
 const BUBBLES = [["Help venuma?", "Help"], ["Order pannanuma?", "How to order?"], ["Order track pannanuma?", "Where is my order?"], ["Offers paakanuma?", "Show offers"], ["Delivery eppo varum?", "Delivery time"], ["Return pannanuma?", "Return policy"]];
