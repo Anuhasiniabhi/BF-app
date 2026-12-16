@@ -735,7 +735,7 @@ function notifyOrder(o, id, payText) {
   try {
     const items = o.items.map(i => `${i.name} x ${i.qty} = ${money(i.price * i.qty)}`).join("\n");
     fetch("https://api.emailjs.com/api/v1.0/email/send", {method: "POST", keepalive: true, headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({service_id: EMAILJS.service, template_id: EMAILJS.template, user_id: EMAILJS.key, template_params: {order_code: "BFO-" + id.slice(0, 6).toUpperCase(), total: money(o.total), pay: payText, name: o.name, phone: o.phone, address: o.address, items, link: ADMIN_URL + "?order=" + id}})}).catch(() => {});
+      body: JSON.stringify({service_id: EMAILJS.service, template_id: EMAILJS.template, user_id: EMAILJS.key, template_params: {order_code: "SBA-" + id.slice(0, 6).toUpperCase(), total: money(o.total), pay: payText, name: o.name, phone: o.phone, address: o.address, items, link: ADMIN_URL + "?order=" + id}})}).catch(() => {});
   } catch (e) {}
 }
 async function place() {
