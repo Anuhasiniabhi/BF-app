@@ -13,7 +13,7 @@
 .cat.sq i{display:block;position:relative;width:100%;height:auto;aspect-ratio:1/1;margin:0;border-radius:22px;background:var(--pink);border:3px solid var(--gold);box-shadow:0 0 0 3px #fff8,0 6px 18px #b88a4466;overflow:hidden;display:grid;place-items:center}
 .cat.sq i img{width:100%;height:100%;object-fit:contain;display:block}
 .cat.sq i b{font:bold 44px Georgia;color:var(--wine)}
-.cat.sq .nm{font:bold 15px Georgia;letter-spacing:.3px;color:var(--wine);text-transform:uppercase;line-height:1.25}
+.cat.sq .nm{font:bold 15px Georgia;letter-spacing:.3px;color:var(--wine);line-height:1.25}
 .cat.sq.on i{border-color:var(--wine);box-shadow:0 0 0 3px var(--wine),0 6px 18px #5b0f2655}
 .cat.sq.on{background:none}
 .product{display:flex;flex-direction:column}
@@ -249,11 +249,11 @@ header.small .brand b{font-size:21px!important}
 .botp{overscroll-behavior:contain}
 .botov{position:fixed;inset:0;z-index:59;background:transparent}
 .botov[hidden]{display:none}
+.cat .nm,.cat.sq .nm,.details h3,.pdinfo h1,.fl,.subcats .sc{text-transform:none!important}
 .catstrip{background:#2c0614;border-bottom:1px solid #b88a4466;overflow:hidden;white-space:nowrap;height:30px;display:flex;align-items:center}
 .catstrip[hidden],#bannerWrap[hidden]+.catstrip,body:has(#bannerWrap[hidden]) #catStrip2{display:none}
 .cstrack{display:inline-flex;align-items:center;will-change:transform;animation:csmove 40s linear infinite}
 .cstrack span{color:#f3dcab;font-size:13px;letter-spacing:.3px;padding:0 10px}
-.cstrack span.sub{color:#e9d3ab;opacity:.85}
 .cstrack span.sym{color:#b88a44;padding:0 4px}
 .cats{display:flex!important;flex-wrap:wrap;justify-content:center;gap:14px!important;--gg:14px}
 .cats>*{flex:0 0 calc((100% - (var(--cc,4) - 1) * var(--gg)) / var(--cc,4));width:calc((100% - (var(--cc,4) - 1) * var(--gg)) / var(--cc,4));min-width:0}
@@ -390,13 +390,14 @@ function catList() {
   if (state.categories.length) state.categories.forEach(c => { if (c.name && !c.parent && !seen.has(c.name)) { seen.add(c.name); out.push({name: c.name, image: c.image || "", emoji: ""}); } });
   return out;
 }
+const tc = t => String(t == null ? "" : t).toLowerCase().replace(/(^|[\s(\-\/&])([a-z])/g, (m, a, b) => a + b.toUpperCase());
+const TC_SEL = ".cat .nm,.cat.sq .nm,.details h3,.fl,.subcats .sc,.pdinfo h1,.pdinfo .chip,.line b,#mainnav a,.pc,.fcat,.sc";
+let tcQ = false;
+function tcAll() { tcQ = false; document.querySelectorAll(TC_SEL).forEach(el => { if (el.children.length || !/[A-Za-z]/.test(el.textContent)) return; const t = tc(el.textContent); if (t !== el.textContent) el.textContent = t; }); }
+new MutationObserver(() => { if (!tcQ) { tcQ = true; requestAnimationFrame(tcAll); } }).observe(document.body, {childList: true, subtree: true, characterData: true});
 function renderStrip() {
-  const top = catAll().filter(c => !c.parent); let h = "";
-  top.forEach(c => {
-    h += `<span>${esc(c.label || c.name)}</span>`;
-    kids(c.name).forEach(k => { h += `<span class="sym">&#9656;</span><span class="sub">${esc(k.label || k.name)}</span>`; });
-    h += `<span class="sym">&#10022;</span>`;
-  });
+  const names = []; catAll().filter(c => !c.parent).forEach(c => { names.push(c.label || c.name); kids(c.name).forEach(k => names.push(k.label || k.name)); });
+  const top = names, h = names.map(n => `<span>${esc(tc(n))}</span><span class="sym">&#8226;</span>`).join("");
   document.querySelectorAll(".catstrip").forEach(st => {
     const el = st.querySelector(".cstrack"); st.hidden = !top.length; if (!top.length) return;
     el.innerHTML = h; const u = el.scrollWidth || 1, n = Math.max(1, Math.ceil(innerWidth / u)), half = h.repeat(n);
