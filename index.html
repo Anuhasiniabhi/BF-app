@@ -247,7 +247,7 @@ header.small .brand b{font-size:21px!important}
 .pdimg img{max-height:58vh!important}
 @media(max-width:850px){.pdimg img{max-height:50vh!important}}
 .botp{overscroll-behavior:contain}
-.botov{position:fixed;inset:0;z-index:59;background:transparent;touch-action:none}
+.botov{position:fixed;inset:0;z-index:59;background:transparent}
 .botov[hidden]{display:none}
 </style>
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
@@ -954,11 +954,8 @@ function botInit() {
   document.body.appendChild(p);
   const ov = document.createElement("div"); ov.className = "botov"; ov.id = "botOv"; ov.hidden = true; document.body.appendChild(ov);
   const closeBot = e => { if (e) { e.preventDefault(); e.stopPropagation(); } p.hidden = true; ov.hidden = true; };
-  ov.addEventListener("click", closeBot); ov.addEventListener("touchstart", closeBot, {passive: false});
-  ov.addEventListener("wheel", e => e.preventDefault(), {passive: false}); ov.addEventListener("touchmove", e => e.preventDefault(), {passive: false});
+  ov.addEventListener("click", closeBot);
   p.addEventListener("click", e => e.stopPropagation());
-  const lockPg = on => { document.documentElement.style.overflow = on ? "hidden" : ""; document.body.style.overflow = on ? "hidden" : ""; };
-  new MutationObserver(() => lockPg(!p.hidden)).observe(p, {attributes: true, attributeFilter: ["hidden"]});
   p.addEventListener("wheel", e => { const m = $("botM"); if (!e.target.closest || !e.target.closest("#botM")) { e.preventDefault(); return; } const up = e.deltaY < 0; if ((up && m.scrollTop <= 0) || (!up && m.scrollTop + m.clientHeight >= m.scrollHeight - 1)) e.preventDefault(); }, {passive: false});
   let ty = 0; p.addEventListener("touchstart", e => { ty = e.touches[0].clientY; }, {passive: true});
   p.addEventListener("touchmove", e => { const m = $("botM"); if (!e.target.closest("#botM")) { e.preventDefault(); return; } const dy = e.touches[0].clientY - ty; if ((dy > 0 && m.scrollTop <= 0) || (dy < 0 && m.scrollTop + m.clientHeight >= m.scrollHeight - 1)) e.preventDefault(); }, {passive: false});
