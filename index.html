@@ -516,7 +516,6 @@ function drawPd() {
       ${p.desc ? `<h3>Product description</h3><p class="desc">${esc(p.desc)}</p>` : ""}
       <div class="pdact"><div data-actions="${esc(p.id)}" style="flex:1">${actions(p)}</div><button class="heart2" data-act="wish" data-id="${esc(p.id)}" aria-label="Save to wishlist">${w ? "♥" : "♡"}</button></div>
       <button class="wide2" data-act="cart">View cart &amp; checkout</button>
-      <a class="wide2 wapd" target="_blank" rel="noopener" href="${esc(waLink("Hello, I want to know about: " + p.name + " (" + money(p.price) + ")\nhttps://bhagavanstore.in/p/" + p.id))}">Ask on WhatsApp</a>
       <p class="muted" style="margin-top:12px">Delivery ${money(DELIVERY_CHARGE)} · Free on ${money(FREE_DELIVERY_ABOVE)} and above</p>
     </div></div>
     ${recHtml(p)}
