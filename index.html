@@ -249,12 +249,20 @@ header.small .brand b{font-size:21px!important}
 .botp{overscroll-behavior:contain}
 .botov{position:fixed;inset:0;z-index:59;background:transparent}
 .botov[hidden]{display:none}
+.catstrip{background:#2c0614;border-bottom:1px solid #b88a4466;overflow:hidden;white-space:nowrap;height:30px;display:flex;align-items:center}
+.catstrip[hidden]{display:none}
+.cstrack{display:inline-flex;align-items:center;will-change:transform;animation:csmove 40s linear infinite}
+.cstrack span{color:#f3dcab;font-size:13px;letter-spacing:.3px;padding:0 10px}
+.cstrack span.sub{color:#e9d3ab;opacity:.85}
+.cstrack span.sym{color:#b88a44;padding:0 4px}
+@keyframes csmove{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 </style>
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 </head><body>
 <button id="langBtn" class="langbtn" aria-label="Change language"></button>
 <div class="top" id="topMsg">Welcome to Bhagavan Fancy</div>
 <header><a class="brand" href="#" data-act="home"><img class="logo" src="" data-logo alt="Bhagavan Fancy logo" width="52" height="52"><div><b>Bhagavan Fancy</b><small>A store of feelings and emotions</small></div></a><div class="search"><input id="search" placeholder="Search studs, chains, makeup..." aria-label="Search products"><button data-act="search">Search</button></div><div class="actions"><button data-act="account" id="acctBtn">Login</button><button data-act="wishlist">Wishlist <span id="wcount"></span></button><button data-act="cart">Cart <span id="count">0</span></button></div></header>
+<div class="catstrip" id="catStrip" aria-hidden="true"><div class="cstrack" id="csTrack"></div></div>
 <nav id="mainnav"></nav>
 
 <div class="slider" id="bannerWrap"><div class="slides" id="slides"></div><button class="arw prev" data-act="slideprev" aria-label="Previous banner">&#8249;</button><button class="arw next" data-act="slidenext" aria-label="Next banner">&#8250;</button><div class="dots" id="dots"></div></div>
@@ -378,7 +386,21 @@ function catList() {
   if (state.categories.length) state.categories.forEach(c => { if (c.name && !c.parent && !seen.has(c.name)) { seen.add(c.name); out.push({name: c.name, image: c.image || "", emoji: ""}); } });
   return out;
 }
+function renderStrip() {
+  const el = $("csTrack"), st = $("catStrip"); if (!el) return;
+  const top = catAll().filter(c => !c.parent); let h = "";
+  top.forEach((c, i) => {
+    h += `<span>${esc(c.label || c.name)}</span>`;
+    kids(c.name).forEach(k => { h += `<span class="sym">&#9656;</span><span class="sub">${esc(k.label || k.name)}</span>`; });
+    h += `<span class="sym">&#10022;</span>`;
+  });
+  st.hidden = !top.length; if (!top.length) return;
+  el.innerHTML = h; const u = el.scrollWidth || 1, n = Math.max(1, Math.ceil(innerWidth / u)), half = h.repeat(n);
+  el.innerHTML = half + half; el.style.animationDuration = Math.max(20, Math.round(u * n / 45)) + "s";
+}
+addEventListener("resize", () => { if (state.categories.length) renderStrip(); });
 function renderCats() {
+  renderStrip();
   const l = catList();
   $("cats").innerHTML = l.map(c => `<button class="cat sq${state.cat === c.name ? " on" : ""}" data-act="cat" data-cat="${esc(c.name)}"><i>${c.image ? `<img class="bg" src="${esc(c.image)}" alt="" loading="lazy" decoding="async"><img class="fg" src="${esc(c.image)}" alt="" loading="lazy" decoding="async">` : `<b>${esc(c.name.trim().charAt(0).toUpperCase())}</b>`}</i><b class="nm">${esc(c.name)}</b></button>`).join("");
   if (!state.catsLoaded) $("cats").innerHTML = Array.from({length: 6}, () => `<div class="cat sq sk"></div>`).join("");
