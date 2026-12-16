@@ -255,6 +255,8 @@ header.small .brand b{font-size:21px!important}
 .cstrack span{color:#f3dcab;font-size:13px;letter-spacing:.3px;padding:0 10px}
 .cstrack span.sub{color:#e9d3ab;opacity:.85}
 .cstrack span.sym{color:#b88a44;padding:0 4px}
+.cats{grid-template-columns:repeat(var(--cc,5),1fr)!important}
+@media(max-width:700px){.cats{grid-template-columns:repeat(var(--cc,3),1fr)!important}}
 @keyframes csmove{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 </style>
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
@@ -398,9 +400,14 @@ function renderStrip() {
   el.innerHTML = h; const u = el.scrollWidth || 1, n = Math.max(1, Math.ceil(innerWidth / u)), half = h.repeat(n);
   el.innerHTML = half + half; el.style.animationDuration = Math.max(20, Math.round(u * n / 45)) + "s";
 }
-addEventListener("resize", () => { if (state.categories.length) renderStrip(); });
+addEventListener("resize", () => { if (state.categories.length) { renderStrip(); const el = $("cats"); if (el) el.style.setProperty("--cc", catCols(catList().length)); } });
+function catCols(n) {
+  const phone = innerWidth <= 700, opts = phone ? [3, 2, 4] : [5, 4, 6, 3];
+  return opts.find(c => n <= c || n % c === 0 || n % c >= (phone ? 2 : 3)) || opts[0];
+}
 function renderCats() {
   renderStrip();
+  { const el = $("cats"), n = catList().length; if (el) el.style.setProperty("--cc", catCols(n)); }
   const l = catList();
   $("cats").innerHTML = l.map(c => `<button class="cat sq${state.cat === c.name ? " on" : ""}" data-act="cat" data-cat="${esc(c.name)}"><i>${c.image ? `<img class="bg" src="${esc(c.image)}" alt="" loading="lazy" decoding="async"><img class="fg" src="${esc(c.image)}" alt="" loading="lazy" decoding="async">` : `<b>${esc(c.name.trim().charAt(0).toUpperCase())}</b>`}</i><b class="nm">${esc(c.name)}</b></button>`).join("");
   if (!state.catsLoaded) $("cats").innerHTML = Array.from({length: 6}, () => `<div class="cat sq sk"></div>`).join("");
