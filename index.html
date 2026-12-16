@@ -584,7 +584,6 @@ function drawLines(first) {
       ${RAZORPAY_KEY_ID.includes("xxxx") ? "" : `<label class="pay"><input type="radio" name="pay" value="online" checked><span><b>Pay online</b><small>UPI, cards and net banking through Razorpay</small></span></label>`}
       <label class="pay"><input type="radio" name="pay" value="cod"${RAZORPAY_KEY_ID.includes("xxxx") ? " checked" : ""}><span><b>Cash on delivery</b><small>Pay when your order arrives</small></span></label>
       <button type="button" class="wide" id="placeBtn" data-act="place"></button>
-      <button type="button" class="wide wa" data-act="waorder">Order through WhatsApp</button>
     </form>`;
     document.querySelectorAll("#form .f input, #form .f textarea").forEach(i => i.addEventListener("input", () => i.closest(".f")?.classList.remove("bad")));
     document.querySelectorAll('input[name="pay"]').forEach(r => r.onchange = setPlaceLabel);
