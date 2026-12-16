@@ -250,7 +250,7 @@ header.small .brand b{font-size:21px!important}
 .botov{position:fixed;inset:0;z-index:59;background:transparent}
 .botov[hidden]{display:none}
 .catstrip{background:#2c0614;border-bottom:1px solid #b88a4466;overflow:hidden;white-space:nowrap;height:30px;display:flex;align-items:center}
-.catstrip[hidden],#bannerWrap[hidden]+.catstrip{display:none}
+.catstrip[hidden],#bannerWrap[hidden]+.catstrip,body:has(#bannerWrap[hidden]) #catStrip2{display:none}
 .cstrack{display:inline-flex;align-items:center;will-change:transform;animation:csmove 40s linear infinite}
 .cstrack span{color:#f3dcab;font-size:13px;letter-spacing:.3px;padding:0 10px}
 .cstrack span.sub{color:#e9d3ab;opacity:.85}
@@ -267,8 +267,9 @@ header.small .brand b{font-size:21px!important}
 <header><a class="brand" href="#" data-act="home"><img class="logo" src="" data-logo alt="Bhagavan Fancy logo" width="52" height="52"><div><b>Bhagavan Fancy</b><small>A store of feelings and emotions</small></div></a><div class="search"><input id="search" placeholder="Search studs, chains, makeup..." aria-label="Search products"><button data-act="search">Search</button></div><div class="actions"><button data-act="account" id="acctBtn">Login</button><button data-act="wishlist">Wishlist <span id="wcount"></span></button><button data-act="cart">Cart <span id="count">0</span></button></div></header>
 <nav id="mainnav"></nav>
 
+<div class="catstrip" id="catStrip2" aria-hidden="true"><div class="cstrack"></div></div>
 <div class="slider" id="bannerWrap"><div class="slides" id="slides"></div><button class="arw prev" data-act="slideprev" aria-label="Previous banner">&#8249;</button><button class="arw next" data-act="slidenext" aria-label="Next banner">&#8250;</button><div class="dots" id="dots"></div></div>
-<div class="catstrip" id="catStrip" aria-hidden="true"><div class="cstrack" id="csTrack"></div></div>
+<div class="catstrip" id="catStrip" aria-hidden="true"><div class="cstrack"></div></div>
 <main><section class="wrap" id="categories"><div class="head"><h2 id="catsTitle">Shop by Category</h2><a class="seeall" href="/categories">See all</a></div><div class="cats" id="cats"></div></section>
 
 <section class="wrap" id="products"><div class="crumb" id="crumb"></div><div class="head"><h2 id="ptitle">Popular Products</h2><span class="muted" id="result"></span></div>
@@ -390,16 +391,17 @@ function catList() {
   return out;
 }
 function renderStrip() {
-  const el = $("csTrack"), st = $("catStrip"); if (!el) return;
   const top = catAll().filter(c => !c.parent); let h = "";
-  top.forEach((c, i) => {
+  top.forEach(c => {
     h += `<span>${esc(c.label || c.name)}</span>`;
     kids(c.name).forEach(k => { h += `<span class="sym">&#9656;</span><span class="sub">${esc(k.label || k.name)}</span>`; });
     h += `<span class="sym">&#10022;</span>`;
   });
-  st.hidden = !top.length; if (!top.length) return;
-  el.innerHTML = h; const u = el.scrollWidth || 1, n = Math.max(1, Math.ceil(innerWidth / u)), half = h.repeat(n);
-  el.innerHTML = half + half; el.style.animationDuration = Math.max(20, Math.round(u * n / 45)) + "s";
+  document.querySelectorAll(".catstrip").forEach(st => {
+    const el = st.querySelector(".cstrack"); st.hidden = !top.length; if (!top.length) return;
+    el.innerHTML = h; const u = el.scrollWidth || 1, n = Math.max(1, Math.ceil(innerWidth / u)), half = h.repeat(n);
+    el.innerHTML = half + half; el.style.animationDuration = Math.max(20, Math.round(u * n / 45)) + "s";
+  });
 }
 addEventListener("resize", () => { if (state.categories.length) { renderStrip(); const el = $("cats"); if (el) el.style.setProperty("--cc", catCols()); } });
 function catCols() { return innerWidth <= 700 ? 3 : 4; }
