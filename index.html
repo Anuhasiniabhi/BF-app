@@ -407,10 +407,7 @@ function visible() {
   return l;
 }
 const soldOut = p => p.stock === false || p.qty === 0;
-const CA = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
-const enc = n => { let r = ""; n = n - 1; for (let i = 0; i < 3; i++) { r = CA[n % 32] + r; n = Math.floor(n / 32); } return r; };
-const dec = c => { let n = 0; for (const ch of c.toUpperCase()) { const i = CA.indexOf(ch); if (i < 0) return NaN; n = n * 32 + i; } return n + 1; };
-const pcode = p => Number.isInteger(p.scode) && p.scode > 0 && p.scode <= 32768 ? "SK" + enc(p.scode) : "";
+const pcode = p => typeof p.scode === "string" && /^SK[2-9A-HJ-KM-NP-Z]{6}$/.test(p.scode) ? p.scode : "";
 function actions(p) {
   if (soldOut(p)) return `<button class="add" disabled>Sold out</button>`;
   const n = qty(p.id);
@@ -933,8 +930,8 @@ async function botOrders(L) {
 }
 function botLocal(q) {
   const L = botL(), t = q.toLowerCase(), has = r => r.test(t);
-  const cm = t.match(/\bsk[\s-]?([2-9a-hj-km-np-z]{3})\b/);
-  const byCode = cm ? state.products.find(p => p.scode === dec(cm[1])) : null;
+  const cm = t.match(/\bsk[\s-]?([2-9a-hj-km-np-z]{6})\b/);
+  const byCode = cm ? state.products.find(p => p.scode === "SK" + cm[1].toUpperCase()) : null;
   const wantOrder = /\b(order|buy|purchase|checkout|check out|pay)\b/.test(t);
   if (cm && !byCode) return botAdd("b", "I could not find that product code. Please check it and try again.");
   if (byCode) { if (wantOrder) return botCheckout(byCode); botAdd("b", esc(L.found(1))); return botProducts([byCode]); }
