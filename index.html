@@ -258,6 +258,8 @@ const ABOUT_TEXT = "Bhagavan Fancy is a family-run shop in Attur, Salem district
 const WHATSAPP   = "919489190666";                 // WhatsApp number with 91, no + or spaces
 const CALL_NUMBER = "918610461607";                // call support number with 91
 const SHOP_EMAIL = "";                             // optional
+// Order alert email (EmailJS). Fill these 3 after making a free account at emailjs.com. Leave as is to switch it off.
+const EMAILJS = {service: "service_xxxxxxx", template: "template_xxxxxxx", key: "xxxxxxxxxxxxxxxx"};
 const RAZORPAY_KEY_ID = "rzp_test_xxxxxxxxxxxx";   // Razorpay Key ID (test first, then live)
 const DELIVERY_CHARGE = 40;
 const FREE_DELIVERY_ABOVE = 1000;
@@ -689,6 +691,14 @@ function showDone(o, payText, mainText) {
     <a class="btn" style="display:block;border-radius:8px;text-decoration:none;padding:13px;text-align:center" target="_blank" rel="noopener" href="${esc(waLink(orderText(o, payText)))}">Send on WhatsApp</a>
     <button class="wide wa" data-act="close">Go to home page</button></div>`;
 }
+function notifyOrder(o, id, payText) {
+  if (Object.values(EMAILJS).some(v => /x{6}/.test(v))) return;
+  try {
+    const items = o.items.map(i => `${i.name} x ${i.qty} = ${money(i.price * i.qty)}`).join("\n");
+    fetch("https://api.emailjs.com/api/v1.0/email/send", {method: "POST", keepalive: true, headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({service_id: EMAILJS.service, template_id: EMAILJS.template, user_id: EMAILJS.key, template_params: {order_code: "BFO-" + id.slice(0, 6).toUpperCase(), total: money(o.total), pay: payText, name: o.name, phone: o.phone, address: o.address, items}})}).catch(() => {});
+  } catch (e) {}
+}
 async function place() {
   const items = cartItems(); if (!items.length) return;
   if (!state.user) { toast("Please log in to place your order"); return login(); }
@@ -704,14 +714,14 @@ async function place() {
   let ref;
   try { ref = await addDoc(collection(db, "orders"), order); } catch (e) { reset(); return toast("Could not place the order. Please try again."); }
   const finish = () => { state.cart = {}; store.set("cart", {}); updateBadges(); render(); };
-  if (mode === "cod") { finish(); return showDone(order, "Payment: Cash on delivery", "You will pay on delivery"); }
+  if (mode === "cod") { notifyOrder(order, ref.id, "Cash on delivery"); finish(); return showDone(order, "Payment: Cash on delivery", "You will pay on delivery"); }
   if (typeof Razorpay === "undefined") { reset(); return toast("Online payment is not available right now. Try cash on delivery."); }
   const rzp = new Razorpay({
     key: RAZORPAY_KEY_ID, amount: total * 100, currency: "INR", name: SHOP_NAME, description: "Order payment",
     prefill: {name: v.name, contact: v.phone}, theme: {color: "#5b0f26"},
     handler: async r => {
       try { await updateDoc(doc(db, "orders", ref.id), {status: "paid", paymentId: r.razorpay_payment_id}); } catch (e) {}
-      finish(); showDone(order, `Payment: PAID online (ID: ${r.razorpay_payment_id})`, "Payment received");
+      notifyOrder(order, ref.id, "Paid online"); finish(); showDone(order, `Payment: PAID online (ID: ${r.razorpay_payment_id})`, "Payment received");
     },
     modal: {ondismiss: async () => { reset(); try { await updateDoc(doc(db, "orders", ref.id), {status: "payment cancelled"}); } catch (e) {} }}
   });
