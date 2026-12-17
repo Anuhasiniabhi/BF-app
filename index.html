@@ -138,7 +138,8 @@ body{background:radial-gradient(1100px 650px at 12% -8%,#8f1f45 0%,transparent 6
 body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.07;mix-blend-mode:overlay;background:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .85 0 0 0 0 .7 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 header,nav,main,footer,.benefits,.slider,.top{position:relative;z-index:1}
 header{position:sticky;background:linear-gradient(180deg,#4a0c20,#33071a);border-bottom:2px solid var(--gold);box-shadow:0 4px 18px #0006}
-.brand b{color:#f3dcab;text-shadow:0 1px 0 #0006}.brand small{color:#d9b27a}
+.brand b{color:#f3dcab;text-shadow:0 1px 0 #0006;line-height:1.05}body .helpfab{left:6px!important;bottom:6px!important}@media(max-width:850px){body .helpfab{left:auto!important;right:4px!important;bottom:4px!important}body:not(.v-home) .helpfab{bottom:64px!important}}
+.brand b .bn{display:block;font-size:1.4em;line-height:1.05}.brand b .bs{display:block;font-size:.72em;letter-spacing:.03em;font-weight:600}.brand small{color:#d9b27a}
 .actions button{color:#f3dcab}
 .top{background:linear-gradient(90deg,#2a0511,#5b0f26,#2a0511);color:#f3dcab;border-bottom:1px solid #b88a4466}
 nav{background:linear-gradient(180deg,#3d0a1b,#2f0615);border-bottom:1px solid #b88a4455;color:#f3dcab}
@@ -246,7 +247,7 @@ header.small .brand b{font-size:21px!important}
 @keyframes botwave{0%,50%,100%{transform:rotate(190deg)}58%{transform:rotate(25deg)}64%{transform:rotate(-5deg)}70%{transform:rotate(25deg)}76%{transform:rotate(-5deg)}82%{transform:rotate(25deg)}92%{transform:rotate(190deg)}}
 @keyframes botbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 .helpfab{align-items:flex-start}
-.botbub{position:absolute;left:74px;bottom:14px;background:#fff;color:#5b0f26;border:1.5px solid #b88a44;border-radius:14px 14px 14px 3px;padding:7px 12px;font:700 14px/1.2 Arial;white-space:nowrap;box-shadow:0 4px 14px #0006;cursor:pointer;animation:bubin .35s}
+.botbub{position:absolute;left:74px;bottom:14px;background:#fff;color:#5b0f26;border:1.5px solid #b88a44;border-radius:14px 14px 14px 3px;padding:7px 12px;font:700 12px/1.2 Arial;white-space:nowrap;box-shadow:0 4px 14px #0006;cursor:pointer;animation:bubin .35s}
 .botbub[hidden]{display:none}
 @keyframes bubin{from{transform:translateX(-28px);opacity:0}to{transform:none;opacity:1}}
 @keyframes bubout{from{transform:none;opacity:1}to{transform:translateX(-28px);opacity:0}}
@@ -275,14 +276,14 @@ body.v-cat #catStrip,body.v-cats #catStrip{display:none}
 .cats{display:flex!important;flex-wrap:wrap;justify-content:center;gap:14px!important;--gg:14px}
 .cats>*{flex:0 0 calc((100% - (var(--cc,4) - 1) * var(--gg)) / var(--cc,4));width:calc((100% - (var(--cc,4) - 1) * var(--gg)) / var(--cc,4));min-width:0}
 @media(max-width:700px){.cats{gap:8px!important;--gg:8px}}
-@media(max-width:850px){.brand b{font-size:17px!important;line-height:1.15}.brand small{font-size:11px!important}}
+@media(max-width:850px){.brand b .bn{font-size:1.22em}.brand b .bs{font-size:.64em;letter-spacing:0;white-space:nowrap}.brand b{font-size:17px!important;line-height:1.15}.brand small{font-size:11px!important}}
 @keyframes csmove{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 </style>
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 </head><body>
 <button id="langBtn" class="langbtn" aria-label="Change language"></button>
 <div class="top" id="topMsg">Welcome to Bhagavan Imitation and Gifts</div>
-<header><a class="brand" href="#" data-act="home"><img class="logo" src="" data-logo alt="Bhagavan Imitation and Gifts logo" width="52" height="52"><div><b>Bhagavan Imitation and Gifts</b><small>புதுசா வாங்க பகவானுக்கு வாங்க</small></div></a><div class="search"><input id="search" placeholder="Search studs, chains, makeup..." aria-label="Search products"><button data-act="search">Search</button></div><div class="actions"><button data-act="account" id="acctBtn">Login</button><button data-act="wishlist">Wishlist <span id="wcount"></span></button><button data-act="cart">Cart <span id="count">0</span></button></div></header>
+<header><a class="brand" href="#" data-act="home"><img class="logo" src="" data-logo alt="Bhagavan Imitation and Gifts logo" width="52" height="52"><div><b><span class="bn">Bhagavan</span><span class="bs">Imitation and Gifts</span></b><small>புதுசா வாங்க பகவானுக்கு வாங்க</small></div></a><div class="search"><input id="search" placeholder="Search studs, chains, makeup..." aria-label="Search products"><button data-act="search">Search</button></div><div class="actions"><button data-act="account" id="acctBtn">Login</button><button data-act="wishlist">Wishlist <span id="wcount"></span></button><button data-act="cart">Cart <span id="count">0</span></button></div></header>
 <nav id="mainnav"></nav>
 
 <div class="catstrip" id="catStrip2" aria-hidden="true"><div class="cstrack"></div></div>
