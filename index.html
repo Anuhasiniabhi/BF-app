@@ -1038,7 +1038,7 @@ function botSmart(q) {
 }
 async function botAI(q) {
   const day = new Date().toDateString();
-  try { const o = JSON.parse(localStorage.getItem("botai") || "{}"), n = o.d === day ? o.n : 0; if (n >= 25) return "limit"; localStorage.setItem("botai", JSON.stringify({d: day, n: n + 1})); } catch (e) {}
+  try { const o = JSON.parse(localStorage.getItem("botai") || "{}"), n = o.d === day ? o.n : 0; if (n >= 15) return "limit"; localStorage.setItem("botai", JSON.stringify({d: day, n: n + 1})); } catch (e) {}
   const sm = botSmart(q), w = botAdd("b", "…");
   try {
     const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 15000);
