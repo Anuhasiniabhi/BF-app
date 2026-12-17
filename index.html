@@ -212,8 +212,8 @@ header.small .search input,header.small .search button{padding-top:5px!important
 .botp .q button,.botp .pc{border:1px solid #b88a44;background:#fff3d6;color:#5b0f26;border-radius:16px;padding:6px 10px;font-size:13px;cursor:pointer;text-align:left}
 .botp .pc{display:block;flex:1;min-width:0;border-radius:10px}
 .botp .pcr{display:flex;gap:6px;align-items:center;margin-top:5px}
-.botp .pci{width:40px;height:40px;object-fit:cover;border-radius:8px;flex:none;background:#f3e9d2}span.pci{display:inline-block}
-.botp .pca{border:0;background:#1f8a4c;color:#fff;border-radius:10px;padding:8px 10px;font-size:13px;cursor:pointer;flex:none}
+.botp .pci{width:52px;height:52px;object-fit:cover;border-radius:8px;flex:none;background:#f3e9d2}span.pci{display:inline-block}
+.botp .pcb{display:flex;flex-direction:column;gap:4px;flex:none}.botp .pcg{background:#fff3d6;color:#5b0f26;border:1px solid #b88a44}.botp .pcm{margin-top:6px;width:100%;text-align:center;font-weight:700}.botp .botnote{font-size:11px;color:#8a6d5a;text-align:center;padding:2px 8px}.botp .pca{border:0;background:#1f8a4c;color:#fff;border-radius:10px;padding:8px 10px;font-size:13px;cursor:pointer;flex:none}
 .botp .mic{border:1px solid #b88a44!important;background:#fff3d6!important;color:#5b0f26!important;width:38px;padding:0!important;font-size:16px}.botp .mic.on{background:#c0392b!important;color:#fff!important}
 .botp form{display:flex;gap:6px;padding:8px;border-top:1px solid #e4d6ba;background:#fff}
 .botp input{flex:1;min-width:0;border:1px solid #cdb98f;border-radius:20px;padding:9px 12px;font-size:14px}
@@ -917,7 +917,8 @@ if (!db || Object.values(firebaseConfig).some(v => String(v).includes("PASTE_HER
 /* ---------- Tamil / English ---------- */
 
 /* ---------- help chat assistant ---------- */
-const BOT_URL = "";   // later: address of the AI answer service. Empty = built-in answers only.
+const BOT_URL = "https://spring-resonance-9e92.anuhasini2005.workers.dev";   // AI answer service. If it fails, built-in answers are used.
+let botHist = [];
 const BOT = {
   en: {how: `To order: 1) Open a product and tap Add to Cart. 2) Tap the cart and login with Google. 3) Fill your name, phone, address and pincode. 4) Place the order. Delivery is free on ₹2,000 and above.`, hi: "Hi! I am the Bhagavan Imitation and Gifts helper. Ask me about products, prices, delivery, returns, payment or your order.", chips: ["How to order?", "Where is my order?", "Delivery time", "Return policy", "Payment options", "Show offers"],
     delivery: `We deliver within Tamil Nadu. Orders ship in 1 to 2 days. Delivery is free on orders of ₹2,000 and above, otherwise the charge is ₹100.`,
@@ -954,9 +955,14 @@ function botProducts(list) {
     const b = document.createElement("button"); b.type = "button"; b.className = "pc"; b.textContent = `${p.name} · ${money(p.price)}${soldOut(p) ? " (sold out)" : ""}`;
     b.onclick = () => { $("botP").hidden = true; $("botOv").hidden = true; nav("/p/" + p.id); };
     row.append(im, b);
-    if (!soldOut(p)) { const a = document.createElement("button"); a.type = "button"; a.className = "pca"; a.textContent = "+ Add"; a.onclick = () => { setQty(p.id, qty(p.id) + 1); a.textContent = "Added"; setTimeout(() => { a.textContent = "+ Add"; }, 1500); }; row.appendChild(a); }
+    if (!soldOut(p)) { const bx = document.createElement("div"); bx.className = "pcb";
+      const o = document.createElement("button"); o.type = "button"; o.className = "pca"; o.textContent = "Order now"; o.onclick = () => botCheckout(p);
+      const a = document.createElement("button"); a.type = "button"; a.className = "pca pcg"; a.textContent = "+ Add"; a.onclick = () => { setQty(p.id, qty(p.id) + 1); a.textContent = "Added"; setTimeout(() => { a.textContent = "+ Add"; }, 1500); };
+      bx.append(o, a); row.appendChild(bx); }
     d.appendChild(row);
   });
+  const cn = list.length && list[0].cat;
+  if (cn) { const mb = document.createElement("button"); mb.type = "button"; mb.className = "pc pcm"; mb.textContent = "See more in " + catLabel(cn); mb.onclick = () => { botCloseAll(); nav(catHash(cn)); }; d.appendChild(mb); }
   $("botM").appendChild(d); $("botM").scrollTop = $("botM").scrollHeight;
 }
 async function botOrders(L) {
@@ -974,7 +980,7 @@ async function botOrders(L) {
     });
   } catch (e) { botAdd("b", "Could not load your orders right now."); }
 }
-function botLocal(q) {
+function botLocal(q, useAI) {
   const L = botL(), t = q.toLowerCase(), has = r => r.test(t);
   const cm = t.match(/\bsk[\s-]?([2-9a-hj-km-np-z]{6})\b/);
   const byCode = cm ? state.products.find(p => p.scode === "SK" + cm[1].toUpperCase()) : null;
@@ -990,6 +996,7 @@ function botLocal(q) {
   if (has(/pay|upi|cod|cash|card|gpay|பணம்|செலுத்/)) return botAdd("b", esc(L.pay));
   if (has(/contact|whatsapp|call|phone|number|help|support|தொடர்பு|அழை/)) return botAdd("b", esc(L.contact) + `\n<a href="${esc(waLink(""))}" target="_blank" rel="noopener">${esc(L.wa)}</a>`);
   if (has(/offer|discount|sale|deal|சலுகை/)) { const l = state.products.filter(p => p.offer === true); if (l.length) { botAdd("b", esc(L.offers)); return botProducts(l); } return botAdd("b", botL() === BOT.ta ? "இப்போது சலுகைகள் இல்லை." : "There are no offers right now."); }
+  if (useAI) return "ai";
   const m = t.match(/(?:under|below|less than|within|upto|up to|max|₹|rs\.?)\s*(\d{2,6})/) || t.match(/(\d{2,6})\s*(?:rupees|rs|₹)?\s*(?:or less|below|and below)/);
   const max = m ? Number(m[1]) : null, stop = new Set(["show", "me", "have", "you", "any", "do", "the", "for", "with", "and", "under", "below", "than", "less", "rupee", "rupees", "price", "want", "need", "buy", "get", "please", "some", "can", "i", "a", "an", "of", "in", "to", "is", "are", "what", "which", "best", "good", "within", "upto", "up"]);
   const qt = botTok(t).filter(w => !stop.has(w) && !/^\d+$/.test(w));
@@ -999,21 +1006,47 @@ function botLocal(q) {
   if (!l.length) return botAdd("b", esc(L.nofound));
   botAdd("b", esc(L.found(l.length))); botProducts(l);
 }
+const botLev = (a, b) => { const m = []; for (let i = 0; i <= a.length; i++) m[i] = [i]; for (let j = 1; j <= b.length; j++) m[0][j] = j; for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) m[i][j] = Math.min(m[i-1][j] + 1, m[i][j-1] + 1, m[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1), (i > 1 && j > 1 && a[i-1] === b[j-2] && a[i-2] === b[j-1]) ? m[i-2][j-2] + 1 : 9); return m[a.length][b.length]; };
+const BOT_CUE = /^(under|below|less|within|max|kammi|kammiya|kami|kulla|kullae|kula|ku|ulla|ullathu|rate)$/;
+function botSmart(q) {
+  const P = state.products, V = [...new Set(P.flatMap(p => (p.name + " " + (p.cat || "")).toLowerCase().split(/[^a-z]+/).filter(w => w.length >= 3)))];
+  let max = null;
+  const fixed = q.toLowerCase().split(/\s+/).filter(Boolean).map(w => { const c = w.replace(/[^a-z0-9]/g, ""); if (/^\d{2,6}$/.test(c)) { max = Number(c); return c; }
+    if (c.length < 3 || V.includes(c) || BOT_CUE.test(c)) return c; let best = c, bd = 9; for (const x of V) { const d = botLev(c, x); if (d < bd && d <= (c.length <= 5 ? 1 : 2)) { bd = d; best = x; } } return best; });
+  const words = fixed.filter(w => w.length > 2 && !/^\d+$/.test(w) && !BOT_CUE.test(w));
+  let l = P.map(p => ({p, s: words.reduce((a, x) => a + ((p.name + " " + (p.cat || "")).toLowerCase().includes(x) ? 1 : 0), 0)})).filter(x => x.s > 0).sort((a, b) => b.s - a.s).map(x => x.p);
+  if (max !== null) l = l.filter(p => p.price <= max);
+  return {list: l, text: fixed.join(" ") + (max !== null ? " (customer wants price up to Rs " + max + ")" : "")};
+}
+async function botAI(q) {
+  const day = new Date().toDateString();
+  try { const o = JSON.parse(localStorage.getItem("botai") || "{}"), n = o.d === day ? o.n : 0; if (n >= 40) return false; localStorage.setItem("botai", JSON.stringify({d: day, n: n + 1})); } catch (e) {}
+  const sm = botSmart(q), w = botAdd("b", "…");
+  try {
+    const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 15000);
+    const r = await fetch(BOT_URL, {method: "POST", headers: {"Content-Type": "application/json"}, signal: ctl.signal, body: JSON.stringify({question: sm.text !== q.toLowerCase() ? sm.text + "  [original: " + q + "]" : q, history: botHist, lang: botL() === BOT.ta ? "ta" : "en", products: sm.list.slice(0, 30).map(p => ({code: p.scode || "", name: p.name, price: p.price, cat: p.cat || "", soldOut: soldOut(p)}))})});
+    clearTimeout(tm); const j = await r.json();
+    if (!j || !j.answer) { w.remove(); return false; }
+    w.textContent = j.answer; botHist.push({role: "user", content: q}, {role: "assistant", content: j.answer}); botHist = botHist.slice(-6);
+    if (sm.list.length) botProducts(sm.list.slice(0, 3));
+    return true;
+  } catch (e) { w.remove(); return false; }
+}
 async function botAsk(q) {
   q = q.trim().slice(0, 300); if (!q) return;
   document.querySelectorAll("#botM .q").forEach(x => x.remove());
   botAdd("u", esc(q));
   if (BOT_URL) {
-    const w = botAdd("b", "…");
-    try { const r = await fetch(BOT_URL, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({question: q, lang: botL() === BOT.ta ? "ta" : "en"})}); const j = await r.json(); if (j && j.answer) { w.textContent = j.answer; botChips(botL().chips); return; } } catch (e) {}
-    w.remove();
+    const r = await botLocal(q, true);
+    if (r !== "ai") { botChips(botL().chips); return; }
+    if (await botAI(q)) { botChips(botL().chips); return; }
   }
   await botLocal(q);
   botChips(botL().chips);
 }
 function botInit() {
   const p = document.createElement("div"); p.className = "botp"; p.id = "botP"; p.hidden = true;
-  p.innerHTML = `<div class="bh"><span>Help · உதவி</span><button type="button" id="botX" aria-label="Close">×</button></div><div class="bm" id="botM"></div><form id="botF"><input id="botI" maxlength="300" placeholder="Ask a question..." autocomplete="off"><button type="button" class="mic" id="botMic" aria-label="Speak" hidden>&#127908;</button><button type="submit">Send</button></form>`;
+  p.innerHTML = `<div class="bh"><span>Help · உதவி</span><button type="button" id="botX" aria-label="Close">×</button></div><div class="bm" id="botM"></div><div class="botnote">AI answers can make mistakes. Check price and details on the product page.</div><form id="botF"><input id="botI" maxlength="300" placeholder="Ask a question..." autocomplete="off"><button type="button" class="mic" id="botMic" aria-label="Speak" hidden>&#127908;</button><button type="submit">Send</button></form>`;
   document.body.appendChild(p);
   const ov = document.createElement("div"); ov.className = "botov"; ov.id = "botOv"; ov.hidden = true; document.body.appendChild(ov);
   const closeBot = e => { if (e) { e.preventDefault(); e.stopPropagation(); } p.hidden = true; ov.hidden = true; };
