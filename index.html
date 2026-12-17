@@ -238,7 +238,8 @@ header.small .brand b{font-size:21px!important}
 @media(max-width:850px){header .logo{width:54px!important;height:54px!important}header .brand b{font-size:23px!important}header .actions button{width:62px;min-width:62px!important}}
 .botbtn{width:66px!important;height:66px!important;background:radial-gradient(circle at 50% 35%,#7a1a38,#33071a)!important;animation:botbob 3s ease-in-out infinite}
 .botbtn{background:none!important;border:0!important;box-shadow:none!important;width:76px!important;height:74px!important;filter:drop-shadow(0 4px 8px #000a)}
-.botbtn .wv{transform-box:view-box;transform-origin:41.8px 28px;transform:rotate(190deg);animation:botwave 5s ease-in-out infinite}
+.botbtn .wv{transform-box:view-box;transform-origin:41.8px 28px;transform:rotate(190deg)}.botbtn.hi .wv{animation:botwave2 3.2s ease-in-out 1}
+@keyframes botwave2{0%,100%{transform:rotate(190deg)}12%{transform:rotate(-25deg)}30%{transform:rotate(20deg)}48%{transform:rotate(-25deg)}66%{transform:rotate(20deg)}82%{transform:rotate(-25deg)}94%{transform:rotate(190deg)}}
 @keyframes botwave{0%,50%,100%{transform:rotate(190deg)}58%{transform:rotate(25deg)}64%{transform:rotate(-5deg)}70%{transform:rotate(25deg)}76%{transform:rotate(-5deg)}82%{transform:rotate(25deg)}92%{transform:rotate(190deg)}}
 @keyframes botbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 .helpfab{align-items:flex-start}
@@ -1079,11 +1080,11 @@ function botInit() {
   $("botX").onclick = () => { p.hidden = true; ov.hidden = true; };
   $("botF").onsubmit = e => { e.preventDefault(); const v = $("botI").value; $("botI").value = ""; botAsk(v); };
 }
-const BUBBLES = [["Help venuma?", "Help"], ["Order pannanuma?", "How to order?"], ["Order track pannanuma?", "Where is my order?"], ["Offers paakanuma?", "Show offers"], ["Delivery eppo varum?", "Delivery time"], ["Return pannanuma?", "Return policy"]];
+const BUBBLES = [["Vanakkam!", "Help"], ["Enna panreenga?", "Help"], ["Chain paakalaama?", "chain"], ["New arrivals vandhirukku!", "__new"], ["Offers irukku!", "Show offers"], ["Delivery details venuma?", "Delivery time"]];
 function botBubbles() {
   const b = $("botBub"); let i = 0;
-  const show = () => { if (!$("botP").hidden) { b.hidden = true; return; } const x = BUBBLES[i++ % BUBBLES.length]; b.textContent = x[0]; b.dataset.q = x[1]; b.classList.remove("out"); b.hidden = false; setTimeout(() => { b.classList.add("out"); setTimeout(() => { b.hidden = true; }, 350); }, 4200); };
-  b.onclick = () => { b.hidden = true; if ($("botP").hidden) $("botBtn").click(); const q = b.dataset.q; if (q && q !== "Help") botAsk(q); };
+  const show = () => { if (!$("botP").hidden) { b.hidden = true; return; } const x = BUBBLES[i++ % BUBBLES.length]; b.textContent = x[0]; b.dataset.q = x[1]; b.classList.remove("out"); b.hidden = false; { const bb = $("botBtn"); bb.classList.remove("hi"); void bb.offsetWidth; bb.classList.add("hi"); setTimeout(() => bb.classList.remove("hi"), 3400); } setTimeout(() => { b.classList.add("out"); setTimeout(() => { b.hidden = true; }, 350); }, 4200); };
+  b.onclick = () => { b.hidden = true; if ($("botP").hidden) $("botBtn").click(); const q = b.dataset.q; if (q === "__new") { botAdd("u", "New arrivals"); const l = [...state.products].filter(p => !soldOut(p)).sort((x, y) => ((y.createdAt && y.createdAt.seconds) || 0) - ((x.createdAt && x.createdAt.seconds) || 0)).slice(0, 5); if (l.length) { botAdd("b", "Here are our newest products:"); botProducts(l); } else botAdd("b", "Please look at the Shop page for our products."); botChips(botL().chips); } else if (q && q !== "Help") botAsk(q); };
   setTimeout(() => { show(); setInterval(show, 7000); }, 3500);
 }
 botInit(); botBubbles();
