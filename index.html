@@ -1080,7 +1080,7 @@ function botInit() {
   $("botX").onclick = () => { p.hidden = true; ov.hidden = true; };
   $("botF").onsubmit = e => { e.preventDefault(); const v = $("botI").value; $("botI").value = ""; botAsk(v); };
 }
-const BUBBLES = [["Vanakkam!", "Help"], ["Enna panreenga?", "Help"], ["Chain paakalaama?", "chain"], ["New arrivals vandhirukku!", "__new"], ["Offers irukku!", "Show offers"], ["Delivery details venuma?", "Delivery time"]];
+const BUBBLES = [["Vanakkam!", "Help"], ["Enna panreenga?", "Help"], ["Chain paakalaama?", "chain"], ["New arrivals vandhirukku!", "__new"], ["Offers irukku!", "Show offers"], ["Delivery details venuma?", "Delivery time"], ["Order pannanuma?", "How to order?"], ["Order track pannanuma?", "Where is my order?"]];
 function botBubbles() {
   const b = $("botBub"); let i = 0;
   const show = () => { if (!$("botP").hidden) { b.hidden = true; return; } const x = BUBBLES[i++ % BUBBLES.length]; b.textContent = x[0]; b.dataset.q = x[1]; b.classList.remove("out"); b.hidden = false; { const bb = $("botBtn"); bb.classList.remove("hi"); void bb.offsetWidth; bb.classList.add("hi"); setTimeout(() => bb.classList.remove("hi"), 3400); } setTimeout(() => { b.classList.add("out"); setTimeout(() => { b.hidden = true; }, 350); }, 4200); };
