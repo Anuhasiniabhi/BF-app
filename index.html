@@ -309,7 +309,7 @@ body.v-cat #catStrip,body.v-cats #catStrip{display:none}
 <p><b>How long will my order take?</b><br>We send your order within 1 to 2 days. After that, the delivery time depends on the courier and where you live.</p>
 <p><b>How do I know where my order is?</b><br>Login and open My Orders. You will see the steps: Order placed, Packed, On the way, Delivered. When the parcel is shipped, you will also see the courier name and the tracking number.</p>
 <p><b>My item came damaged. What do I do?</b><br>Report it within 1 day of delivery with the opening video. Read the Returns and Damage Policy below.</p>
-<p><b>How do I contact you?</b><br>WhatsApp us on +91 94891 90666 or call +91 86104 61607.</p></div><div data-k="returns" data-t="Returns and Damage Policy">
+<p><b>How do I contact you?</b><br>WhatsApp us on +91 94891 90666 or call +91 86104 61607 (9 AM to 5 PM).</p></div><div data-k="returns" data-t="Returns and Damage Policy">
 <p>We accept returns <b>only if the item reaches you damaged</b>. We do not accept returns or exchanges for other reasons, such as change of mind or colour preference.</p>
 <p><b>What you must do</b></p>
 <ul><li>Report the damage within <b>1 day</b> of receiving the parcel.</li>
@@ -317,7 +317,7 @@ body.v-cat #catStrip,body.v-cats #catStrip{display:none}
 <li>Send the video to our WhatsApp number +91 94891 90666 with your order number and name.</li></ul>
 <p>Claims without this video, or reported after 1 day, may not be accepted.</p>
 <p><b>What we will do</b><br>If the damage is confirmed, we will replace the item free of cost. If we do not have the item, we will refund the amount you paid for it.</p></div><div data-k="shipping" data-t="Shipping and Delivery Policy">
-<ul><li>We deliver in <b>Tamil Nadu</b> for now. We plan to deliver all over India soon.</li>
+<ul><li>We deliver <b>all over India</b>.</li>
 <li>We send your order within <b>1 to 2 days</b> after we receive it.</li>
 <li>After it is sent, the delivery time depends on the courier and your location.</li>
 <li>Delivery charge is <span id="pDel"></span>. Delivery is <b>free</b> on orders of <span id="pFree"></span> and above.</li>
@@ -351,8 +351,9 @@ import {getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOu
 /* ===== EDIT THIS SECTION ===== */
 const SHOP_NAME  = "Bhagavan Imitation and Gifts";
 const SHOP_PLACE = "Attur, Tamil Nadu";
-const ABOUT_TEXT = "Bhagavan Imitation and Gifts is a family-run shop in Attur, Salem district, Tamil Nadu. We bring you jewellery, accessories and gifts chosen with care, because every piece carries a feeling. Now you can shop from us online and we will deliver to your door. A store of feelings and emotions.";
+const ABOUT_TEXT = "Bhagavan Imitation and Gifts is a family-run shop in Attur, Salem district, Tamil Nadu, now in its 3rd generation in business. We bring you jewellery, accessories and gifts chosen with care, because every piece carries a feeling. Now you can shop from us online and we will deliver to your door. A store of feelings and emotions.";
 const WHATSAPP   = "919489190666";                 // WhatsApp number with 91, no + or spaces
+const TAINFO = {"about": "<p>பகவான் இமிடேஷன் அண்ட் கிஃப்ட்ஸ் சேலம் மாவட்டம், ஆத்தூரில் உள்ள குடும்பக் கடை. தொழிலில் இது 3-வது தலைமுறை. நகைகள், அணிகலன்கள், பரிசுப் பொருட்களை அன்போடு தேர்ந்தெடுத்து உங்களுக்குத் தருகிறோம். இனி ஆன்லைனிலும் வாங்கலாம், உங்கள் வீடு தேடி வரும்.</p>", "help": "<p><b>எப்படி ஆர்டர் செய்வது?</b><br>1. பொருளைத் தொட்டு Add to Cart அழுத்தவும்.<br>2. View Cart, பிறகு Checkout அழுத்தி கூகுள் கணக்கில் உள்நுழையவும்.<br>3. பெயர், மொபைல் எண், முழு முகவரி கொடுத்து ஆர்டரை உறுதி செய்யவும்.</p><p><b>டெலிவரி எத்தனை நாட்கள்?</b><br>1 முதல் 2 நாட்களில் அனுப்புவோம். பிறகு ஊரைப் பொறுத்து 2 முதல் 5 நாட்களில் வந்து சேரும்.</p><p><b>ஆர்டர் எங்கே என்று எப்படி அறிவது?</b><br>உள்நுழைந்து My Orders பார்க்கவும்.</p><p><b>தொடர்புக்கு</b><br>WhatsApp +91 94891 90666, அழைப்பு +91 86104 61607 (காலை 9 முதல் மாலை 5 வரை).</p>", "returns": "<ul><li>பொருள் <b>சேதமாக வந்தால் மட்டுமே</b> திருப்பி ஏற்போம். மனம் மாறியதால் அல்லது நிறம் பிடிக்காததால் திருப்பி ஏற்க முடியாது.</li><li>பார்சல் கிடைத்த <b>1 நாளுக்குள்</b> தெரிவிக்கவும்.</li><li>பார்சலைப் பெற்றதிலிருந்து நிறுத்தாமல், எடிட் செய்யாமல் <b>ஒரே வீடியோ</b> எடுக்கவும். சீல் செய்த பார்சலைக் காட்டி, பிறகு திறந்து, உள்ளே உள்ள பொருளைக் காட்டவும்.</li><li>வீடியோவை ஆர்டர் எண், பெயருடன் WhatsApp +91 94891 90666 க்கு அனுப்பவும்.</li><li>வீடியோ இல்லாமல் அல்லது 1 நாளுக்குப் பிறகு வந்த புகார்கள் ஏற்கப்படாமல் போகலாம்.</li><li>சேதம் உறுதியானால் பொருளை இலவசமாக மாற்றித் தருவோம். அது இல்லையெனில் பணத்தைத் திருப்பித் தருவோம்.</li></ul>", "shipping": "<ul><li>இந்தியா முழுவதும் டெலிவரி செய்கிறோம்.</li><li>ஆர்டர் கிடைத்து 1 முதல் 2 நாட்களில் அனுப்புவோம்.</li><li>டெலிவரி 2 முதல் 5 நாட்கள், ஊரைப் பொறுத்தது.</li><li>ஷிப்பிங் கட்டணம் ₹100. ₹2,000 மற்றும் அதற்கு மேல் ஆர்டருக்கு இலவசம்.</li><li>பார்சல் அனுப்பியதும் கூரியர் பெயர், டிராக்கிங் எண் My Orders-இல் தெரியும்.</li><li>முழுமையான, சரியான முகவரியும் செயலில் உள்ள மொபைல் எண்ணும் கொடுக்கவும்.</li></ul>", "privacy": "<ul><li>ஆர்டரின் போது உங்கள் பெயர், மொபைல் எண், முகவரி, மின்னஞ்சல் ஆகியவற்றைப் பெறுகிறோம். ஆர்டரை டெலிவரி செய்யவும் தெரிவிக்கவும் மட்டுமே பயன்படுத்துவோம்.</li><li>உங்கள் விவரங்களை விற்கவோ பகிரவோ மாட்டோம்; பார்சல் கொண்டு செல்லும் கூரியர், பணம் செலுத்தும் சேவை மட்டும் விதிவிலக்கு.</li><li>உள்நுழைவை கூகுள் கையாளுகிறது. உங்கள் கூகுள் கடவுச்சொல்லை நாங்கள் பார்ப்பதில்லை.</li><li>விவரங்களை நீக்க WhatsApp +91 94891 90666 க்கு செய்தி அனுப்பவும்.</li></ul>", "terms": "<ul><li>விலையும் இருப்பும் முன்னறிவிப்பின்றி மாறலாம். திரையில் நிறம் சற்று வேறுபடலாம்.</li><li>நாங்கள் ஏற்ற பிறகே ஆர்டர் உறுதியாகும். பொருள் இல்லையெனில் தெரிவித்து, செலுத்திய தொகையைத் திருப்பித் தருவோம்.</li><li>சரியான விவரங்களைக் கொடுக்கவும். தவறான முகவரி/எண்ணால் ஏற்படும் தாமதத்துக்கு நாங்கள் பொறுப்பல்ல.</li><li>இந்த விதிமுறைகள் இந்திய சட்டங்களுக்கு உட்பட்டவை. கடை ஆத்தூர், தமிழ்நாடு.</li></ul>"};
 const CALL_NUMBER = "918610461607";                // call support number with 91
 const SHOP_EMAIL = "";                             // optional
 // Order alert email (EmailJS). Fill these 3 after making a free account at emailjs.com. Leave as is to switch it off.
@@ -399,7 +400,7 @@ $("footPlace").textContent = SHOP_PLACE;
 $("legal").textContent = `© ${new Date().getFullYear()} ${SHOP_NAME}. All rights reserved.`;
 $("waFoot").href = waLink("Hi, I have a question about your products.");
 $("callFoot").href = "tel:+" + CALL_NUMBER;
-$("callFoot").textContent = "Call support: +" + CALL_NUMBER.replace(/^(\d{2})(\d{5})(\d{5})$/, "$1 $2 $3");
+$("callFoot").textContent = "Call support: +" + CALL_NUMBER.replace(/^(\d{2})(\d{5})(\d{5})$/, "$1 $2 $3") + " (9 AM to 5 PM)";
 $("waFoot").textContent = "Chat on WhatsApp: +" + WHATSAPP.replace(/^(\d{2})(\d{5})(\d{5})$/, "$1 $2 $3");
 $("waFloat").href = waLink("Hi, I have a question about your products.");
 
@@ -692,7 +693,7 @@ function drawLines(first) {
   const s = sub(), d = delivery(), total = s + d, need = FREE_DELIVERY_ABOVE - s;
   $("lines").innerHTML = ids.map(id => { const p = find(id); return `<div class="line"><span><b>${esc(p.name)}</b>${colorOf(id) ? ` <small>(${esc(colorOf(id))})</small>` : ""}<br>${money(p.price)} × ${state.cart[id]} = <b>${money(p.price * state.cart[id])}</b><br><button class="rm" data-act="remove" data-id="${esc(id)}">Remove</button></span><span><button data-act="dec" data-id="${esc(id)}" aria-label="Remove one">−</button> ${state.cart[id]} <button data-act="inc" data-id="${esc(id)}" aria-label="Add one">＋</button></span></div>`; }).join("")
     + (d && need > 0 ? `<div class="nudge">Add ${money(need)} more for free delivery.</div>` : "")
-    + `<div class="sum"><div><span>Subtotal</span><span>${money(s)}</span></div><div><span>Delivery</span><span>${d ? money(d) : "Free"}</span></div><div class="t"><span>Total</span><span>${money(total)}</span></div></div>`;
+    + `<div class="sum"><div><span>Subtotal</span><span>${money(s)}</span></div><div><span>Shipping</span><span>${d ? money(d) : "Free"}</span></div><div class="t"><span>Total</span><span>${money(total)}</span></div></div>`;
   if (!state.user) {
     $("checkout").innerHTML = `<div class="loginbox"><h3>Log in to place your order · ஆர்டர் செய்ய உள்நுழையவும்</h3><p>Please log in with Google to continue. It keeps your order safe and lets you track it in My Account.</p><button class="gbtn" data-act="login"><b style="color:#4285f4;font-size:18px">G</b> Continue with Google</button><p class="muted">Your cart stays saved while you log in.</p></div>`;
     return;
@@ -700,11 +701,11 @@ function drawLines(first) {
   if (first || !$("form")) {
     $("checkout").innerHTML = `<form id="form" novalidate autocomplete="on">
       <p class="muted" style="font-size:13px;margin:12px 0 0">Ordering as ${esc(state.user.email || state.user.displayName)}. This order will show in My Account.</p>
-      <h3>Delivery details · டெலிவரி விவரம்</h3>
+      <h3>Shipping details · ஷிப்பிங் விவரம்</h3>
       <div class="f" data-f="name"><label for="cname">Full name</label><input id="cname" autocomplete="name" maxlength="60" value="${esc(saved.name || state.user?.displayName || "")}"><div class="err">Enter your name using letters only.</div></div>
       <div class="f" data-f="phone"><label for="cphone">Mobile number</label><input id="cphone" inputmode="numeric" autocomplete="tel-national" placeholder="10 digit number" value="${esc(String(saved.phone || "").replace(/\D/g, "").slice(-10))}"><div class="err">Enter a valid 10 digit mobile number.</div></div>
       <div class="f" data-f="addr"><label for="caddr">Address</label><textarea id="caddr" rows="3" maxlength="250" autocomplete="street-address" placeholder="House number, street, area, town">${esc(saved.addr || "")}</textarea><div class="err">Enter your delivery address.</div></div>
-      <div class="f" data-f="pin"><label for="cpin">Pincode</label><input id="cpin" inputmode="numeric" autocomplete="postal-code" placeholder="6 digit pincode" value="${esc(String(saved.pin || "").replace(/\D/g, "").slice(0, 6))}"><div class="err">Enter a valid 6 digit pincode.</div></div>
+      <div class="f" data-f="pin"><label for="cpin">Pincode</label><input id="cpin" inputmode="numeric" autocomplete="postal-code" placeholder="6 digit pincode" value="${esc(String(saved.pin || "").replace(/\D/g, "").slice(0, 6))}"><div class="err">Enter a valid 6 digit pincode.</div><small id="pinPlace" style="display:block;color:var(--wine);margin-top:4px"></small></div>
       <h3>Payment</h3>
       ${RAZORPAY_KEY_ID.includes("xxxx") ? "" : `<label class="pay"><input type="radio" name="pay" value="online" checked><span><b>Pay online</b><small>UPI, cards and net banking through Razorpay</small></span></label>`}
       <label class="pay"><input type="radio" name="pay" value="cod"${RAZORPAY_KEY_ID.includes("xxxx") ? " checked" : ""}><span><b>Cash on delivery</b><small>Pay when your order arrives</small></span></label>
@@ -810,8 +811,7 @@ function cartItems() { return Object.keys(state.cart).filter(id => find(id)).map
 function showDone(o, payText, mainText) {
   state.mode = "done"; $("dTitle").textContent = "Order placed";
   $("dBody").innerHTML = `<div class="center"><div class="okmark">✓</div><h2 style="font:bold 24px Georgia;color:var(--wine);margin:0">Thank you, ${esc(o.name.split(" ")[0])}!</h2>
-    <p style="color:#666;line-height:1.6">Your order of <b>${money(o.total)}</b> is saved. ${esc(mainText)}.<br>${state.user ? " You can see it any time under My Account." : ""} Send the details on WhatsApp so we can confirm it quickly.</p>
-    <a class="btn" style="display:block;border-radius:8px;text-decoration:none;padding:13px;text-align:center" target="_blank" rel="noopener" href="${esc(waLink(orderText(o, payText)))}">Send on WhatsApp</a>
+    <p style="color:#666;line-height:1.6">Your order of <b>${money(o.total)}</b> is saved. ${esc(mainText)}.<br>${state.user ? " You can see it any time under My Account." : ""} </p><p style="color:var(--wine);font-weight:bold;margin:6px 0 14px">Delivery in 2 to 5 days, depends on the place of the order.</p>
     <button class="wide wa" data-act="close">Go to home page</button></div>`;
 }
 function notifyOrder(o, id, payText) {
@@ -858,11 +858,22 @@ function waOrder() {
   window.open(waLink(orderText({items, subtotal: s, delivery: d, total: s + d}, "Please confirm availability and delivery.")), "_blank", "noopener");
 }
 
+let pinLast = "";
+function pinLookup(v) {
+  const o = $("pinPlace"); if (!o) return;
+  if (v.length < 6) { o.textContent = ""; pinLast = ""; return; }
+  if (v === pinLast) return; pinLast = v;
+  const ac = new AbortController(); setTimeout(() => ac.abort(), 6000);
+  fetch("https://api.postalpincode.in/pincode/" + v, {signal: ac.signal}).then(r => r.json()).then(j => {
+    if ($("cpin")?.value !== v) return;
+    const po = j?.[0]?.PostOffice?.[0]; $("pinPlace").textContent = po ? po.District + ", " + po.State : "";
+  }).catch(() => {});
+}
 /* digits only in phone and pincode, letters only in name */
 document.addEventListener("input", e => {
   const t = e.target;
   if (t.id === "cphone") { let d = t.value.replace(/\D/g, ""); if (d.length === 12 && d.startsWith("91")) d = d.slice(2); else if (d.length === 11 && d.startsWith("0")) d = d.slice(1); t.value = d.slice(0, 10); }
-  else if (t.id === "cpin") t.value = t.value.replace(/\D/g, "").slice(0, 6);
+  else if (t.id === "cpin") { t.value = t.value.replace(/\D/g, "").slice(0, 6); pinLookup(t.value); }
   else if (t.id === "cname") t.value = t.value.replace(/[0-9_@#$%^&*()+=\[\]{}<>\\|/~`!?;:,"]/g, "");
   if (["cname", "cphone", "caddr", "cpin"].includes(t.id)) t.closest(".f")?.classList.remove("bad");
 });
@@ -892,7 +903,7 @@ document.addEventListener("click", e => {
     case "offers": nav("/offers"); break;
     case "shop": nav("/all"); break;
     case "slideprev": case "slidenext": { const sl = $("slides"), n = sl.children.length; if (!n) break; const cur = Math.round(sl.scrollLeft / Math.max(1, sl.clientWidth)), nx = (cur + (t.dataset.act === "slidenext" ? 1 : n - 1)) % n; sl.scrollTo({left: nx * sl.clientWidth, behavior: "smooth"}); break; }
-    case "info": { const d = document.querySelector(`#infoData [data-k="${t.dataset.k}"]`); if (!d) break; $("infoT").textContent = d.dataset.t; $("infoBody").innerHTML = d.innerHTML; $("infov").hidden = false; document.body.classList.add("lock"); $("infov").querySelector(".infobox").scrollTop = 0; break; }
+    case "info": { const d = document.querySelector(`#infoData [data-k="${t.dataset.k}"]`); if (!d) break; $("infoT").textContent = d.dataset.t; $("infoBody").innerHTML = d.innerHTML + (LANG === "ta" && TAINFO[t.dataset.k] ? '<hr style="border:0;border-top:1px solid #d9c9a3;margin:16px 0"><h4 style="margin:0 0 8px;color:var(--wine)">தமிழில்</h4>' + TAINFO[t.dataset.k] : ""); $("infov").hidden = false; document.body.classList.add("lock"); $("infov").querySelector(".infobox").scrollTop = 0; break; }
     case "infoclose": $("infov").hidden = true; if (!state.pd && $("overlay").style.display !== "block") document.body.classList.remove("lock"); break;
     case "infobg": if (e.target === t) { $("infov").hidden = true; if (!state.pd && $("overlay").style.display !== "block") document.body.classList.remove("lock"); } break;
     case "goto": if (t.dataset.to === "categories") nav("/categories"); else go(t.dataset.to); break;
@@ -946,10 +957,10 @@ const BOT_URL = "https://spring-resonance-9e92.anuhasini2005.workers.dev";   // 
 let botHist = [];
 const BOT = {
   en: {how: `To order: 1) Open a product and tap Add to Cart. 2) Tap the cart and login with Google. 3) Fill your name, phone, address and pincode. 4) Place the order. Delivery is free on ₹2,000 and above.`, hi: "Hi! I am the Bhagavan Imitation and Gifts helper. Ask me about products, prices, delivery, returns, payment or your order.", chips: ["How to order?", "Where is my order?", "Delivery time", "Return policy", "Payment options", "Show offers"],
-    delivery: `We deliver within Tamil Nadu. Orders ship in 1 to 2 days. Delivery is free on orders of ₹2,000 and above, otherwise the charge is ₹100.`,
+    delivery: `We deliver all over India. Delivery takes 2 to 5 days depending on the place. Orders ship in 1 to 2 days. Delivery is free on orders of ₹2,000 and above, otherwise the charge is ₹100.`,
     returns: `Returns are only for damaged items. Report it within 1 day on WhatsApp 9489190666 with one continuous, unedited video from the sealed parcel to opening it. We then send a free replacement, or a refund if the item is not available.`,
     pay: `You can pay by UPI, card or net banking at checkout, or choose Cash on delivery. You need to log in with Google to order.`,
-    contact: `WhatsApp: 9489190666. Call support: 8610461607.`,
+    contact: `WhatsApp: 9489190666. Call support: 8610461607 (9 AM to 5 PM).`,
     login: `Please log in (person icon at the top) to see your orders, then ask me again.`, none: `You have no orders yet.`,
     unsure: `I am not sure about that. Please ask us on WhatsApp and we will help you.`, found: n => `I found ${n} item${n === 1 ? "" : "s"}:`, nofound: `I could not find that. Try another word like "studs", "chain" or "gift", or tap All categories.`, offers: `Here are the offers:`, wa: "Chat on WhatsApp"},
   ta: {how: `ஆர்டர் செய்ய: 1) பொருளைத் திறந்து Add to Cart அழுத்தவும். 2) கார்ட்டில் Google மூலம் உள்நுழையவும். 3) பெயர், போன், முகவரி, பின்கோடு நிரப்பவும். 4) ஆர்டர் செய்யவும். ₹2,000 மேல் டெலிவரி இலவசம்.`, hi: "வணக்கம்! நான் பகவான் இமிடேஷன் அண்ட் கிஃப்ட்ஸ் உதவியாளர். பொருட்கள், விலை, டெலிவரி, திரும்ப அனுப்புதல், பணம் செலுத்துதல் அல்லது உங்கள் ஆர்டர் பற்றி கேளுங்கள்.", chips: ["என் ஆர்டர் எங்கே?", "டெலிவரி நேரம்", "திரும்ப அனுப்புதல்", "பணம் செலுத்தும் முறை", "சலுகைகள்"],
