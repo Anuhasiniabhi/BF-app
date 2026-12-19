@@ -126,7 +126,7 @@ nav{display:flex;gap:25px;padding:14px;border-bottom:1px solid #eee;overflow:aut
 .revs{margin-top:34px;border-top:1px solid var(--line);padding-top:18px}.revs h2{font:bold 22px Georgia;color:var(--wine);margin:0 0 10px}
 .avg{display:flex;align-items:center;gap:10px}.avg b{font:bold 34px Georgia;color:var(--wine)}
 .rev{border-bottom:1px solid var(--line);padding:12px 0}.rev .r{display:flex;justify-content:space-between;gap:8px}.rev p{margin:6px 0 0;line-height:1.6;white-space:pre-line;overflow-wrap:anywhere}
-.rform,.loginbox{background:var(--pink);border-radius:12px;padding:14px;margin:14px 0}
+.rphoto{display:block;width:90px;height:90px;object-fit:cover;border-radius:8px;margin-top:8px;cursor:zoom-in;border:1px solid var(--line)}.rph{display:inline-block;padding:8px 12px;border:1px dashed var(--gold);border-radius:9px;color:var(--wine);cursor:pointer;font-size:14px;margin:6px 8px 6px 0}.notify{margin:10px 0}#nbox{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}#nbox input{flex:1;min-width:180px;padding:11px;border:1px solid #d9c7a0;border-radius:9px;font-size:16px}#nbox button{padding:11px 18px;border:0;border-radius:9px;background:var(--gold);color:#fff;font-weight:bold}#nbox .err2{width:100%}#recent{padding-top:0}.rform,.loginbox{background:var(--pink);border-radius:12px;padding:14px;margin:14px 0}
 .loginbox h3{font:bold 17px Georgia;color:var(--wine);margin:0 0 6px}.loginbox p{line-height:1.6;margin:6px 0}
 .pick{display:flex;gap:4px;margin:6px 0}.pick button{border:0;background:none;font-size:34px;color:#cdbf9f;padding:0 2px;line-height:1}.pick button.on{color:#c08a2e}
 .rform textarea{width:100%;padding:12px;border:1px solid #d9c7a0;border-radius:9px;font-size:16px;font-family:inherit;background:var(--paper)}
@@ -300,7 +300,8 @@ body.v-cat #catStrip,body.v-cats #catStrip{display:none}
 <section class="wrap" id="products"><div class="crumb" id="crumb"></div><div class="head"><h2 id="ptitle">Popular Products</h2><span class="muted" id="result"></span></div>
 <div class="subcats" id="subcats" hidden></div>
 <div class="tools"><input id="filter" placeholder="Search products..." aria-label="Filter products"><select id="catfilter" aria-label="Category"><option value="">All categories</option></select><select id="sort" aria-label="Sort"><option value="">Featured</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option></select></div>
-<div class="products" id="grid" aria-live="polite"></div><div class="vall" id="vall" hidden><a href="/all">View all products</a></div></section></main>
+<div class="products" id="grid" aria-live="polite"></div><div class="vall" id="vall" hidden><a href="/all">View all products</a></div></section>
+<section class="wrap" id="recent" hidden><div class="head"><h2>Recently viewed</h2></div><div class="products" id="recentGrid"></div></section></main>
 
 <section class="benefits"><div><b>Delivery Support</b><span class="muted" id="bDel"></span></div><div><b>Secure Shopping</b><span class="muted">UPI, card or cash on delivery</span></div><div><b>Gift-ready Finds</b><span class="muted">Make every moment special</span></div><div><b>Friendly Support</b><span class="muted">We're happy to help</span></div></section>
 <div id="infoData" hidden><div data-k="about" data-t="About Us"><p id="aboutText"></p></div><div data-k="help" data-t="Help">
@@ -503,6 +504,7 @@ function render() {
   $("crumb").innerHTML = state.view === "home" ? "" : cr.join(" / ");
   $("vall").hidden = !(home && full > 8);
   $("result").innerHTML = state.offers ? `${l.length} products · <span class="fnote"><button data-act="home">Clear</button></span>` : `${l.length} product${l.length === 1 ? "" : "s"}`;
+  renderRecent();
   $("grid").innerHTML = l.length ? l.map(card).join("") : `<div class="msgbox"><h3>${state.products.length ? "No matching products" : "Products are coming soon"}</h3><p>${state.products.length ? "Try a different word or category." : "Owner: add products from admin.html."}</p></div>`;
 }
 const msg = (h, t) => { $("grid").innerHTML = `<div class="msgbox"><h3>${h}</h3><p>${t}</p></div>`; };
@@ -548,7 +550,8 @@ if (location.hash.startsWith("#/")) history.replaceState(null, "", location.hash
 /* ---------- product page ---------- */
 function openPd(id, fromRoute) {
   if (!find(id)) { if (fromRoute) nav("/"); return; }
-  state.pd = id; state.rate = myReview(id)?.rating || 0;
+  { const r = [id, ...store.get("recent", []).filter(x => x !== id)].slice(0, 8); store.set("recent", r); }
+  state.pd = id; state.rate = myReview(id)?.rating || 0; state.rphoto = "";
   $("pdv").hidden = false; document.body.classList.add("lock", "pdo"); $("pdv").scrollTop = 0;
   if (!fromRoute) { state.pdPushed = true; history.pushState(null, "", "/p/" + encodeURIComponent(id)); }
   drawPd();
@@ -582,6 +585,7 @@ function drawPd() {
       <div id="pdRate"></div>
       <div class="pdprice"><span class="price">${money(p.price)}</span>${p.mrp > p.price ? `<s>${money(p.mrp)}</s><span class="off">${off}% OFF</span>` : ""}</div>
       <div class="stock ${soldOut(p) ? "out" : "in"}">${soldOut(p) ? "Sold out" : (Number.isFinite(p.qty) && p.qty <= 5 ? "Only " + p.qty + " left" : "In stock")}</div>
+      ${soldOut(p) ? `<div class="notify"><button type="button" class="wide2" data-act="notifyshow" style="background:var(--wine);color:#fff">Notify me when available</button><div id="nbox" hidden><input id="nphone" inputmode="numeric" maxlength="10" placeholder="Your 10 digit mobile number" value="${esc(String(store.get("customer", {}).phone || "").replace(/\D/g, "").slice(-10))}"><button type="button" data-act="notifysend">Send</button><div class="err2" id="nerr"></div></div></div>` : ""}
       ${pcolors(p).length ? `<div class="pcol" id="pcol"><div class="muted">Colour: <b id="pcolSel">${esc(colorOf(p.id) || "choose one")}</b></div><div>${pcolors(p).map(c => `<button type="button" data-act="color" data-id="${esc(p.id)}" data-c="${esc(c)}" class="${colorOf(p.id) === c ? "on" : ""}">${esc(c)}</button>`).join("")}</div></div>` : ""}
       ${p.desc ? `<h3>Product description</h3><p class="desc">${esc(p.desc)}</p>` : ""}
       <div class="pdact"><div data-actions="${esc(p.id)}" style="flex:1">${actions(p)}</div><button class="heart2" data-act="wish" data-id="${esc(p.id)}" aria-label="Save to wishlist">${w ? "♥" : "♡"}</button></div>
@@ -592,11 +596,17 @@ function drawPd() {
     <section class="revs"><h2>Customer reviews</h2><div id="pdSum"></div><div id="pdForm"></div><div id="pdList"></div></section>`;
   drawPdReviews(); drawPdForm();
 }
+function renderRecent() {
+  const box = $("recent"); if (!box) return;
+  const l = store.get("recent", []).map(find).filter(Boolean).slice(0, 8);
+  const show = state.view === "home" && l.length && !state.pd;
+  box.hidden = !show; if (show) $("recentGrid").innerHTML = l.map(card).join("");
+}
 function drawPdReviews() {
   if (!state.pd || !$("pdSum")) return;
   const id = state.pd, l = reviewsOf(id), r = ratingOf(id);
   $("pdSum").innerHTML = r.n ? `<div class="avg"><b>${r.avg.toFixed(1)}</b>${stars(r.avg)}<span class="muted">${r.n} review${r.n === 1 ? "" : "s"}</span></div>` : `<p class="muted" style="font-size:14px">No reviews yet. Be the first to review this product.</p>`;
-  $("pdList").innerHTML = l.map(x => `<div class="rev"><div class="r"><b>${esc(x.name || "Customer")}</b>${stars(x.rating)}</div><div class="muted">${x.createdAt?.seconds ? new Date(x.createdAt.seconds * 1000).toLocaleDateString("en-IN", {day: "numeric", month: "short", year: "numeric"}) : "Just now"}</div>${x.text ? `<p>${esc(x.text)}</p>` : ""}</div>`).join("");
+  $("pdList").innerHTML = l.map(x => `<div class="rev"><div class="r"><b>${esc(x.name || "Customer")}</b>${stars(x.rating)}</div><div class="muted">${x.createdAt?.seconds ? new Date(x.createdAt.seconds * 1000).toLocaleDateString("en-IN", {day: "numeric", month: "short", year: "numeric"}) : "Just now"}</div>${x.text ? `<p>${esc(x.text)}</p>` : ""}${typeof x.photo === "string" && x.photo.startsWith("data:image/") ? `<img class="rphoto" src="${x.photo}" alt="Customer photo" loading="lazy" data-act="rphoto">` : ""}</div>`).join("");
   $("pdRate").innerHTML = ratingLine(id) || `<div class="muted">No reviews yet</div>`;
 }
 function drawPdForm() {
@@ -607,19 +617,41 @@ function drawPdForm() {
   box.innerHTML = `<div class="rform"><b>${mine ? "Your review" : "Write a review"}</b>
     <div class="pick" id="pick">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-act="rate" data-v="${n}" class="${n <= state.rate ? "on" : ""}" aria-label="${n} star">★</button>`).join("")}</div>
     <textarea id="rtext" rows="3" maxlength="500" placeholder="Tell others what you liked (optional)">${esc(mine?.text || "")}</textarea>
+    <div class="rpick"><label class="rph">Add a photo (optional)<input type="file" id="rfile" accept="image/*" hidden></label><span id="rfname" class="muted" style="font-size:13px">${mine?.photo ? "Photo added" : ""}</span></div>
     <div class="err2" id="rerr"></div>
     <button type="button" class="wide2" id="rbtn" data-act="submitreview" style="background:var(--wine);color:#fff">${mine ? "Update review" : "Submit review"}</button>
     ${mine ? `<button type="button" class="rm" data-act="delreview" style="margin-top:10px">Delete my review</button>` : ""}</div>`;
 }
+async function sendNotify() {
+  if (!state.user) return login();
+  const id = state.pd, p = find(id); if (!p || !db) return;
+  const ph = ($("nphone").value || "").replace(/\D/g, "");
+  if (!/^[6-9]\d{9}$/.test(ph)) { $("nerr").textContent = "Enter a valid 10 digit mobile number."; return; }
+  try { await setDoc(doc(db, "notify", id + "_" + state.user.uid), {productId: id, productName: p.name, uid: state.user.uid, name: (state.user.displayName || "").slice(0, 40), email: state.user.email || "", phone: ph, createdAt: serverTimestamp()}); $("nbox").innerHTML = '<p style="color:var(--wine);font-weight:bold;margin:8px 0">Thank you. We will tell you when it is back.</p>'; }
+  catch (e) { $("nerr").textContent = "Could not save. Please try again."; }
+}
+function reviewPhoto(file) {
+  return new Promise(res => {
+    const img = new Image(), u = URL.createObjectURL(file);
+    img.onload = () => { const r = Math.min(1, 640 / Math.max(img.width, img.height)), c = document.createElement("canvas"); c.width = Math.round(img.width * r); c.height = Math.round(img.height * r); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u); let q = .7, d = c.toDataURL("image/jpeg", q); while (d.length > 90000 && q > .35) { q -= .1; d = c.toDataURL("image/jpeg", q); } res(d); };
+    img.onerror = () => res(""); img.src = u;
+  });
+}
+document.addEventListener("change", async e => {
+  if (e.target.id !== "rfile") return; const f = e.target.files[0]; if (!f) return;
+  if (!/^image\//.test(f.type)) { $("rerr").textContent = "Please choose a photo."; return; }
+  $("rfname").textContent = "Preparing photo..."; state.rphoto = await reviewPhoto(f);
+  $("rfname").textContent = state.rphoto ? "Photo ready" : "Could not read this photo"; 
+});
 async function submitReview() {
   if (!state.user) return login();
   const id = state.pd; if (!id || !db) return;
   if (!(state.rate >= 1 && state.rate <= 5)) { $("rerr").textContent = "Please tap the stars to give a rating."; return; }
   const text = ($("rtext").value || "").trim().slice(0, 500), u = state.user, prev = myReview(id);
   if (prev && revLocked(prev)) { drawPdForm(); return toast("Reviews can be changed only within 1 hour."); }
-  const name = (u.displayName || u.email || "Customer").split(/[ @]/)[0].slice(0, 30);
+  const name = (u.displayName || u.email || "Customer").split(/[ @]/)[0].slice(0, 30), photo = state.rphoto || prev?.photo || "";
   const b = $("rbtn"); b.disabled = true; $("rerr").textContent = "";
-  try { await setDoc(doc(db, "reviews", id + "_" + u.uid), {productId: id, uid: u.uid, name, rating: state.rate, text, createdAt: prev?.createdAt || serverTimestamp()}); toast("Thank you for your review"); drawPdForm(); return; }
+  try { await setDoc(doc(db, "reviews", id + "_" + u.uid), {productId: id, uid: u.uid, name, rating: state.rate, text, ...(photo ? {photo} : {}), createdAt: prev?.createdAt || serverTimestamp()}); state.rphoto = ""; toast("Thank you for your review"); drawPdForm(); return; }
   catch (e) { $("rerr").textContent = "Could not save your review. Please try again."; }
   if ($("rbtn")) $("rbtn").disabled = false;
 }
@@ -916,6 +948,9 @@ document.addEventListener("click", e => {
     case "pdclose": case "pdbg": closePd(); break;
     case "rate": state.rate = Number(t.dataset.v); document.querySelectorAll("#pick button").forEach((b, i) => b.classList.toggle("on", i < state.rate)); if ($("rerr")) $("rerr").textContent = ""; break;
     case "submitreview": submitReview(); break;
+    case "rphoto": window.open(t.src, "_blank"); break;
+    case "notifyshow": { const b = $("nbox"); if (b) { b.hidden = !b.hidden; if (!b.hidden) $("nphone")?.focus(); } break; }
+    case "notifysend": sendNotify(); break;
     case "delreview": deleteReview(); break;
     case "place": place(); break;
     case "waorder": waOrder(); break;
