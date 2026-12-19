@@ -424,12 +424,14 @@ const TC_SEL = ".cat .nm,.cat.sq .nm,.details h3,.fl,.subcats .sc,.pdinfo h1,.pd
 let tcQ = false;
 function tcAll() { tcQ = false; document.querySelectorAll(TC_SEL).forEach(el => { if (el.children.length || !/[A-Za-z]/.test(el.textContent)) return; const t = tc(el.textContent); if (t !== el.textContent) el.textContent = t; }); }
 new MutationObserver(() => { if (!tcQ) { tcQ = true; requestAnimationFrame(tcAll); } }).observe(document.body, {childList: true, subtree: true, characterData: true});
+let stripKey = "";
 function renderStrip() {
   const names = []; catAll().filter(c => !c.parent).forEach(c => { names.push(c.label || c.name); kids(c.name).forEach(k => names.push(k.label || k.name)); });
   const top = names, h = names.map(n => `<span>${esc(tc(n))}</span><span class="sym"><svg viewBox="0 0 16 18" width="17" height="19" aria-hidden="true"><path d="M8 1C12.5 3.5 14.5 9 11 13.2 9 15.6 5.2 16 3.8 13.6 2.6 11.5 4.4 9.6 6.4 10.4 5.2 7 6 3.6 8 1z" fill="#d4af37" stroke="#8a6325" stroke-width=".8" stroke-linejoin="round"/><circle cx="8.6" cy="11.4" r="1.4" fill="#5b0f26"/></svg></span>`).join("");
+  const sk = h.length + "|" + innerWidth; if (sk === stripKey) return; stripKey = sk;
   document.querySelectorAll(".catstrip").forEach(st => {
     const el = st.querySelector(".cstrack"); st.hidden = !top.length; if (!top.length) return;
-    el.innerHTML = h; const u = el.scrollWidth || 1, n = Math.max(1, Math.ceil(innerWidth / u)), half = h.repeat(n);
+    el.innerHTML = h; const sw = el.scrollWidth; if (!sw) stripKey = ""; const u = sw || 1200, n = Math.min(8, Math.max(1, Math.ceil(innerWidth / u))), half = h.repeat(n);
     el.innerHTML = half + half; el.style.animationDuration = Math.max(20, Math.round(u * n / 45)) + "s";
   });
 }
