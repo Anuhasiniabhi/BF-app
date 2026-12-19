@@ -231,7 +231,7 @@ header.small .search input,header.small .search button{padding-top:5px!important
 .botp input{flex:1;min-width:0;border:1px solid #cdb98f;border-radius:20px;padding:9px 12px;font-size:14px}
 .botp form button{border:0;background:#5b0f26;color:#fff;border-radius:20px;padding:0 14px;cursor:pointer}
 @media(max-width:850px){.botp{left:8px;bottom:8px;width:calc(100vw - 16px);height:78vh}}
-header .actions button{position:relative;width:70px;min-width:70px!important;padding:4px 2px!important;overflow:visible}
+header .actions button{position:relative;width:auto;min-width:70px!important;max-width:96px;padding:4px 4px!important;overflow:visible;font-size:12px!important}header .actions{gap:10px!important}
 header .actions button::before{width:28px!important;height:28px!important}
 header .actions #acctBtn{overflow:hidden;text-overflow:ellipsis}
 header .actions #count,header .actions #wcount{position:absolute;top:-2px;left:calc(50% + 8px);min-width:18px;height:18px;border-radius:9px;background:#b88a44;color:#2a0511;font:700 11px/18px Arial;text-align:center;padding:0 4px}
@@ -813,7 +813,7 @@ function cartItems() { return Object.keys(state.cart).filter(id => find(id)).map
 function showDone(o, payText, mainText) {
   state.mode = "done"; $("dTitle").textContent = "Order placed";
   $("dBody").innerHTML = `<div class="center"><div class="okmark">✓</div><h2 style="font:bold 24px Georgia;color:var(--wine);margin:0">Thank you, ${esc(o.name.split(" ")[0])}!</h2>
-    <p style="color:#666;line-height:1.6">Your order of <b>${money(o.total)}</b> is saved. ${esc(mainText)}.<br>${state.user ? " You can see it any time under My Account." : ""} </p><p style="color:var(--wine);font-weight:bold;margin:6px 0 14px">Delivery in 2 to 5 days, depends on the place of the order.</p>
+    <p style="color:#666;line-height:1.6">Your order of <b>${money(o.total)}</b> is saved. ${esc(mainText)}.<br>${state.user ? " You can see it any time under My Account." : ""} </p><p style="color:var(--wine);font-weight:bold;margin:6px 0 14px">Delivery in 2 to 5 days. It can take longer depending on your place.</p>
     <button class="wide wa" data-act="close">Go to home page</button></div>`;
 }
 function notifyOrder(o, id, payText) {
@@ -905,7 +905,7 @@ document.addEventListener("click", e => {
     case "offers": nav("/offers"); break;
     case "shop": nav("/all"); break;
     case "slideprev": case "slidenext": { const sl = $("slides"), n = sl.children.length; if (!n) break; const cur = Math.round(sl.scrollLeft / Math.max(1, sl.clientWidth)), nx = (cur + (t.dataset.act === "slidenext" ? 1 : n - 1)) % n; sl.scrollTo({left: nx * sl.clientWidth, behavior: "smooth"}); break; }
-    case "info": { const d = document.querySelector(`#infoData [data-k="${t.dataset.k}"]`); if (!d) break; $("infoT").textContent = d.dataset.t; $("infoBody").innerHTML = d.innerHTML + (LANG === "ta" && TAINFO[t.dataset.k] ? '<hr style="border:0;border-top:1px solid #d9c9a3;margin:16px 0"><h4 style="margin:0 0 8px;color:var(--wine)">தமிழில்</h4>' + TAINFO[t.dataset.k] : ""); $("infov").hidden = false; document.body.classList.add("lock"); $("infov").querySelector(".infobox").scrollTop = 0; break; }
+    case "info": { const d = document.querySelector(`#infoData [data-k="${t.dataset.k}"]`); if (!d) break; $("infoT").textContent = d.dataset.t; $("infoBody").innerHTML = d.innerHTML + (TAINFO[t.dataset.k] ? '<hr style="border:0;border-top:1px solid #d9c9a3;margin:16px 0"><h4 style="margin:0 0 8px;color:var(--wine)">தமிழில்</h4>' + TAINFO[t.dataset.k] : ""); $("infov").hidden = false; document.body.classList.add("lock"); $("infov").querySelector(".infobox").scrollTop = 0; break; }
     case "infoclose": $("infov").hidden = true; if (!state.pd && $("overlay").style.display !== "block") document.body.classList.remove("lock"); break;
     case "infobg": if (e.target === t) { $("infov").hidden = true; if (!state.pd && $("overlay").style.display !== "block") document.body.classList.remove("lock"); } break;
     case "goto": if (t.dataset.to === "categories") nav("/categories"); else go(t.dataset.to); break;
