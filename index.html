@@ -346,7 +346,7 @@ body.v-cat #catStrip,body.v-cats #catStrip{display:none}
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {initializeFirestore, collection, onSnapshot, addDoc, updateDoc, setDoc, deleteDoc, doc, serverTimestamp, query, where, getDocs} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {initializeFirestore, collection, onSnapshot, addDoc, updateDoc, setDoc, deleteDoc, doc, serverTimestamp, query, where, getDocs, getDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import {getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 /* ===== EDIT THIS SECTION ===== */
@@ -869,9 +869,16 @@ async function place() {
   const btn = $("placeBtn"); btn.disabled = true; btn.textContent = "Placing order…";
   const reset = () => { btn.disabled = false; setPlaceLabel(); };
   let ref;
-  try { ref = await addDoc(collection(db, "orders"), order); } catch (e) { reset(); return toast("Could not place the order. Please try again."); }
-  const finish = () => { state.cart = {}; store.set("cart", {}); updateBadges(); render(); };
-  if (mode === "cod") { notifyOrder(order, ref.id, "Cash on delivery"); finish(); return showDone(order, "Payment: Cash on delivery", "You will pay on delivery"); }
+  const key = state.user.uid + "|" + total + "|" + items.map(i => i.id + ":" + i.qty + ":" + (i.color || "")).join(",");
+  let pend = store.get("pend", {}); if (pend.key !== key) { pend = {key, id: doc(collection(db, "orders")).id}; store.set("pend", pend); }
+  let dup = false;
+  try { await setDoc(doc(db, "orders", pend.id), order); ref = {id: pend.id}; }
+  catch (e) {
+    try { if ((await getDoc(doc(db, "orders", pend.id))).exists()) { ref = {id: pend.id}; dup = true; } } catch (e2) {}
+    if (!ref) { reset(); return toast("Could not place the order. Please try again."); }
+  }
+  const finish = () => { store.set("pend", {}); state.cart = {}; store.set("cart", {}); updateBadges(); render(); };
+  if (mode === "cod") { if (!dup) notifyOrder(order, ref.id, "Cash on delivery"); finish(); return showDone(order, "Payment: Cash on delivery", "You will pay on delivery"); }
   if (typeof Razorpay === "undefined") { reset(); return toast("Online payment is not available right now. Try cash on delivery."); }
   const rzp = new Razorpay({
     key: RAZORPAY_KEY_ID, amount: total * 100, currency: "INR", name: SHOP_NAME, description: "Order payment",
