@@ -67,7 +67,7 @@ nav{display:flex;gap:25px;padding:14px;border-bottom:1px solid #eee;overflow:aut
 .prow{display:flex;gap:4px 8px;align-items:baseline;flex-wrap:wrap;margin:10px 0}
 .prow .price{margin:0}.prow s{color:#888;font-size:13px}
 .off{background:#f3e1c4;color:#5b0f26;font-size:11px;font-weight:bold;padding:2px 8px;border-radius:99px;white-space:nowrap}
-.add[disabled]{background:#ccc;cursor:not-allowed}.add.notifyb{background:var(--gold);color:#fff;font-size:12.5px;padding:7px 10px}
+.add[disabled]{background:#ccc;cursor:not-allowed}
 .step{display:flex;align-items:center;justify-content:space-between;border:1px solid var(--wine);border-radius:8px;color:var(--wine);font-weight:bold}
 .step button,.drawer .step button{width:44px;height:38px;border:0;background:none;font-size:20px;color:var(--wine);padding:0}
 .sk .pic{background:linear-gradient(100deg,#efe4cc 30%,#faf3e3 50%,#efe4cc 70%);background-size:300% 100%;animation:sh 1.4s linear infinite}
@@ -297,11 +297,11 @@ body.v-cat #catStrip,body.v-cats #catStrip{display:none}
 <div class="catstrip" id="catStrip" aria-hidden="true"><div class="cstrack"></div></div>
 <main><section class="wrap" id="categories"><div class="head"><h2 id="catsTitle">Shop by Category</h2><a class="seeall" href="/categories">See all</a></div><div class="cats" id="cats"></div></section>
 
+<section class="wrap" id="recent" hidden><div class="head"><h2>Recently viewed</h2></div><div class="products" id="recentGrid"></div></section>
 <section class="wrap" id="products"><div class="crumb" id="crumb"></div><div class="head"><h2 id="ptitle">Popular Products</h2><span class="muted" id="result"></span></div>
 <div class="subcats" id="subcats" hidden></div>
 <div class="tools"><input id="filter" placeholder="Search products..." aria-label="Filter products"><select id="catfilter" aria-label="Category"><option value="">All categories</option></select><select id="sort" aria-label="Sort"><option value="">Featured</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option></select></div>
-<div class="products" id="grid" aria-live="polite"></div><div class="vall" id="vall" hidden><a href="/all">View all products</a></div></section>
-<section class="wrap" id="recent" hidden><div class="head"><h2>Recently viewed</h2></div><div class="products" id="recentGrid"></div></section></main>
+<div class="products" id="grid" aria-live="polite"></div><div class="vall" id="vall" hidden><a href="/all">View all products</a></div></section></main>
 
 <section class="benefits"><div><b>Delivery Support</b><span class="muted" id="bDel"></span></div><div><b>Secure Shopping</b><span class="muted">UPI, card or cash on delivery</span></div><div><b>Gift-ready Finds</b><span class="muted">Make every moment special</span></div><div><b>Friendly Support</b><span class="muted">We're happy to help</span></div></section>
 <div id="infoData" hidden><div data-k="about" data-t="About Us"><p id="aboutText"></p></div><div data-k="help" data-t="Help">
@@ -584,7 +584,7 @@ function drawPd() {
       ${pcode(p) ? `<div class="muted" style="font-size:13px;margin:-2px 0 6px">Product code: <b>${esc(pcode(p))}</b></div>` : ""}
       <div id="pdRate"></div>
       <div class="pdprice"><span class="price">${money(p.price)}</span>${p.mrp > p.price ? `<s>${money(p.mrp)}</s><span class="off">${off}% OFF</span>` : ""}</div>
-      <div class="stock ${soldOut(p) ? "out" : "in"}">${soldOut(p) ? "Sold out" : (Number.isFinite(p.qty) && p.qty <= 5 ? "Only " + p.qty + " left" : "In stock")}</div>
+      ${soldOut(p) ? "" : `<div class="stock in">${Number.isFinite(p.qty) && p.qty <= 5 ? "Only " + p.qty + " left" : "In stock"}</div>`}
       ${soldOut(p) ? `<div class="notify"><div id="nbox" hidden><input id="nphone" inputmode="numeric" maxlength="10" placeholder="Your 10 digit mobile number" value="${esc(String(store.get("customer", {}).phone || "").replace(/\D/g, "").slice(-10))}"><button type="button" data-act="notifysend">Send</button><div class="err2" id="nerr"></div></div></div>` : ""}
       ${pcolors(p).length ? `<div class="pcol" id="pcol"><div class="muted">Colour: <b id="pcolSel">${esc(colorOf(p.id) || "choose one")}</b></div><div>${pcolors(p).map(c => `<button type="button" data-act="color" data-id="${esc(p.id)}" data-c="${esc(c)}" class="${colorOf(p.id) === c ? "on" : ""}">${esc(c)}</button>`).join("")}</div></div>` : ""}
       ${p.desc ? `<h3>Product description</h3><p class="desc">${esc(p.desc)}</p>` : ""}
