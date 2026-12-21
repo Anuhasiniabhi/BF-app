@@ -67,7 +67,7 @@ nav{display:flex;gap:25px;padding:14px;border-bottom:1px solid #eee;overflow:aut
 .prow{display:flex;gap:4px 8px;align-items:baseline;flex-wrap:wrap;margin:10px 0}
 .prow .price{margin:0}.prow s{color:#888;font-size:13px}
 .off{background:#f3e1c4;color:#5b0f26;font-size:11px;font-weight:bold;padding:2px 8px;border-radius:99px;white-space:nowrap}
-.add[disabled]{background:#ccc;cursor:not-allowed}
+.add[disabled]{background:#ccc;cursor:not-allowed}.add.notifyb{background:var(--gold);color:#fff;font-size:12.5px;padding:7px 10px}
 .step{display:flex;align-items:center;justify-content:space-between;border:1px solid var(--wine);border-radius:8px;color:var(--wine);font-weight:bold}
 .step button,.drawer .step button{width:44px;height:38px;border:0;background:none;font-size:20px;color:var(--wine);padding:0}
 .sk .pic{background:linear-gradient(100deg,#efe4cc 30%,#faf3e3 50%,#efe4cc 70%);background-size:300% 100%;animation:sh 1.4s linear infinite}
@@ -471,7 +471,7 @@ function visible() {
 const soldOut = p => p.stock === false || p.qty === 0;
 const pcode = p => typeof p.scode === "string" && /^SK[2-9A-HJ-KM-NP-Z]{6}$/.test(p.scode) ? p.scode : "";
 function actions(p) {
-  if (soldOut(p)) return `<button class="add" disabled>Sold out</button>`;
+  if (soldOut(p)) return `<button class="add notifyb" data-act="notifyme" data-id="${esc(p.id)}">Notify me</button>`;
   const n = qty(p.id);
   if (!n) return `<button class="add" data-act="add" data-id="${esc(p.id)}">＋ Add to Cart</button>`;
   return `<div class="step"><button data-act="dec" data-id="${esc(p.id)}" aria-label="Remove one">−</button><span aria-live="polite">${n}</span><button data-act="inc" data-id="${esc(p.id)}" aria-label="Add one">＋</button></div>`;
@@ -585,7 +585,7 @@ function drawPd() {
       <div id="pdRate"></div>
       <div class="pdprice"><span class="price">${money(p.price)}</span>${p.mrp > p.price ? `<s>${money(p.mrp)}</s><span class="off">${off}% OFF</span>` : ""}</div>
       <div class="stock ${soldOut(p) ? "out" : "in"}">${soldOut(p) ? "Sold out" : (Number.isFinite(p.qty) && p.qty <= 5 ? "Only " + p.qty + " left" : "In stock")}</div>
-      ${soldOut(p) ? `<div class="notify"><button type="button" class="wide2" data-act="notifyshow" style="background:var(--wine);color:#fff">Notify me when available</button><div id="nbox" hidden><input id="nphone" inputmode="numeric" maxlength="10" placeholder="Your 10 digit mobile number" value="${esc(String(store.get("customer", {}).phone || "").replace(/\D/g, "").slice(-10))}"><button type="button" data-act="notifysend">Send</button><div class="err2" id="nerr"></div></div></div>` : ""}
+      ${soldOut(p) ? `<div class="notify"><div id="nbox" hidden><input id="nphone" inputmode="numeric" maxlength="10" placeholder="Your 10 digit mobile number" value="${esc(String(store.get("customer", {}).phone || "").replace(/\D/g, "").slice(-10))}"><button type="button" data-act="notifysend">Send</button><div class="err2" id="nerr"></div></div></div>` : ""}
       ${pcolors(p).length ? `<div class="pcol" id="pcol"><div class="muted">Colour: <b id="pcolSel">${esc(colorOf(p.id) || "choose one")}</b></div><div>${pcolors(p).map(c => `<button type="button" data-act="color" data-id="${esc(p.id)}" data-c="${esc(c)}" class="${colorOf(p.id) === c ? "on" : ""}">${esc(c)}</button>`).join("")}</div></div>` : ""}
       ${p.desc ? `<h3>Product description</h3><p class="desc">${esc(p.desc)}</p>` : ""}
       <div class="pdact"><div data-actions="${esc(p.id)}" style="flex:1">${actions(p)}</div><button class="heart2" data-act="wish" data-id="${esc(p.id)}" aria-label="Save to wishlist">${w ? "♥" : "♡"}</button></div>
@@ -952,6 +952,7 @@ document.addEventListener("click", e => {
     case "banner": { const c = t.dataset.cat || bannerCat(t.dataset.kw); if (c) pickCat(c); else nav("/all"); break; }
     case "slide": $("slides").scrollTo({left: Number(t.dataset.i) * $("slides").clientWidth, behavior: "smooth"}); break;
     case "open": openPd(id); break;
+    case "notifyme": { if (state.pd !== id) openPd(id); const b = $("nbox"); if (b) { b.hidden = false; $("nphone")?.focus(); } break; }
     case "pdclose": case "pdbg": closePd(); break;
     case "rate": state.rate = Number(t.dataset.v); document.querySelectorAll("#pick button").forEach((b, i) => b.classList.toggle("on", i < state.rate)); if ($("rerr")) $("rerr").textContent = ""; break;
     case "submitreview": submitReview(); break;
