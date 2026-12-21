@@ -284,7 +284,7 @@ body.v-cat #catStrip,body.v-cats #catStrip{display:none}
 @media(max-width:700px){.cats{gap:8px!important;--gg:8px}}
 @media(max-width:850px){.brand b .bn{font-size:1.22em}.brand b .bs{font-size:.64em;letter-spacing:0;white-space:nowrap}.brand b{font-size:17px!important;line-height:1.15}.brand small{font-size:11px!important}}
 @keyframes csmove{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-</style>
+.so{position:relative}.so img{opacity:.4;filter:grayscale(.6)}.so::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(to top right,transparent calc(50% - 1.5px),rgba(91,15,38,.75) calc(50% - 1.5px),rgba(91,15,38,.75) calc(50% + 1.5px),transparent calc(50% + 1.5px)),linear-gradient(to top left,transparent calc(50% - 1.5px),rgba(91,15,38,.75) calc(50% - 1.5px),rgba(91,15,38,.75) calc(50% + 1.5px),transparent calc(50% + 1.5px))}</style>
 <script async src="https://checkout.razorpay.com/v1/checkout.js"></script>
 </head><body>
 <button id="langBtn" class="langbtn" aria-label="Change language"></button>
@@ -488,7 +488,7 @@ const pic = p => p.image ? `<img src="${esc(p.image)}" alt="${esc(p.name)}" load
 function card(p) {
   const w = state.wish.includes(p.id), off = discount(p);
   return `<article class="product"><button class="heart" data-act="wish" data-id="${esc(p.id)}" aria-pressed="${w}" aria-label="${w ? "Remove from wishlist" : "Add to wishlist"}">${w ? "♥" : "♡"}</button>
-    <div class="pic" data-act="open" data-id="${esc(p.id)}">${pic(p)}</div>
+    <div class="pic${soldOut(p) ? " so" : ""}" data-act="open" data-id="${esc(p.id)}">${pic(p)}</div>
     <div class="details"><h3 data-act="open" data-id="${esc(p.id)}">${esc(p.name)}</h3><div class="muted">${esc(catLabel(p.cat))}</div>${ratingLine(p.id)}
       <div class="bottom"><div class="prow"><span class="price">${money(p.price)}</span>${p.mrp > p.price ? `<s>${money(p.mrp)}</s><span class="off">${off}% OFF</span>` : ""}</div>
       <div data-actions="${esc(p.id)}">${actions(p)}</div></div></div></article>`;
@@ -577,7 +577,7 @@ function drawPd() {
   const off = discount(p), w = state.wish.includes(p.id);
   $("pdCartN").textContent = itemCount();
   $("pdBody").innerHTML = `<div class="pdgrid">
-    <div class="pdimg"><button class="pdshare" data-act="share" data-id="${esc(p.id)}" aria-label="Share"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#5b0f26" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg></button><button class="heart2 pdheart" data-act="wish" data-id="${esc(p.id)}" aria-label="Save to wishlist">${w ? "♥" : "♡"}</button>${p.image ? `<img src="${esc(p.image)}" alt="${esc(p.name)}">` : `<img class="phl" src="${LOGO}" alt="">`}</div>
+    <div class="pdimg${soldOut(p) ? " so" : ""}"><button class="pdshare" data-act="share" data-id="${esc(p.id)}" aria-label="Share"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#5b0f26" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg></button><button class="heart2 pdheart" data-act="wish" data-id="${esc(p.id)}" aria-label="Save to wishlist">${w ? "♥" : "♡"}</button>${p.image ? `<img src="${esc(p.image)}" alt="${esc(p.name)}">` : `<img class="phl" src="${LOGO}" alt="">`}</div>
     <div class="pdinfo">
       <span class="chip">${esc(catLabel(p.cat) || "General")}</span>
       <h1>${esc(p.name)}</h1>
