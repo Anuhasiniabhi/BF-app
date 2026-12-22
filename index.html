@@ -958,12 +958,6 @@ async function place() {
   rzp.on("payment.failed", () => toast("Payment failed. Please try again."));
   rzp.open();
 }
-function waOrder() {
-  const items = cartItems(); if (!items.length) return toast("Your cart is empty.");
-  if (!state.user) { toast("Please log in to place your order"); return login(); }
-  const s = sub(), d = delivery();
-  window.open(waLink(orderText({items, subtotal: s, delivery: d, total: s + d}, "Please confirm availability and delivery.")), "_blank", "noopener");
-}
 
 let pinLast = "";
 function pinLookup(v) {
@@ -1031,7 +1025,6 @@ document.addEventListener("click", e => {
     case "notifysend": sendNotify(); break;
     case "delreview": deleteReview(); break;
     case "place": place(); break;
-    case "waorder": waOrder(); break;
   }
 });
 addEventListener("keydown", e => { if (e.key === "Escape") { if ($("overlay").style.display === "block") closeDrawer(); else closePd(); } });
