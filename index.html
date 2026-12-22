@@ -284,7 +284,7 @@ body.v-cat #catStrip,body.v-cats #catStrip{display:none}
 @media(max-width:700px){.cats{gap:8px!important;--gg:8px}}
 @media(max-width:850px){.brand b .bn{font-size:1.22em}.brand b .bs{font-size:.64em;letter-spacing:0;white-space:nowrap}.brand b{font-size:17px!important;line-height:1.15}.brand small{font-size:11px!important}}
 @keyframes csmove{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-.so{position:relative}.so img{opacity:.4;filter:grayscale(.6)}.so::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(to top right,transparent calc(50% - 1.5px),rgba(91,15,38,.75) calc(50% - 1.5px),rgba(91,15,38,.75) calc(50% + 1.5px),transparent calc(50% + 1.5px)),linear-gradient(to top left,transparent calc(50% - 1.5px),rgba(91,15,38,.75) calc(50% - 1.5px),rgba(91,15,38,.75) calc(50% + 1.5px),transparent calc(50% + 1.5px))}.add.notifyb{background:var(--pink)!important;color:var(--wine)!important;border:1.5px solid var(--gold)!important}.pdfoot{margin:40px calc(50% - 50vw) -40px;width:100vw;background:linear-gradient(180deg,#2a0511,#1c030b);border-top:2px solid var(--gold)}@media(max-width:850px){.pdfoot{margin-bottom:-40px}}.product{cursor:pointer}.pdimg img[data-act=zoom]{cursor:zoom-in}.zhint{position:absolute;right:10px;bottom:10px;background:#000a;color:#fff;font-size:12px;padding:4px 9px;border-radius:12px;pointer-events:none}.zoomv{position:fixed;inset:0;z-index:300;background:#000e;display:flex;flex-direction:column}.zs{flex:1;overflow:auto;display:flex;touch-action:pan-x pan-y pinch-zoom;-webkit-overflow-scrolling:touch}.zs img{margin:auto;max-width:100%;max-height:100%;object-fit:contain;cursor:zoom-in;flex:none}.zs img.big{max-width:none;max-height:none;width:220%;height:auto;margin:0;cursor:zoom-out}.zx{position:absolute;top:10px;right:14px;z-index:2;width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:#5b0f26;font-size:28px;line-height:1}.zt{color:#fff;text-align:center;padding:8px;font-size:13px}@media(max-width:850px){.zs img.big{width:300%}}.pdgrid{position:relative}.zlens{position:absolute;pointer-events:none;border:1px solid #fff;background:rgba(91,15,38,.18);box-shadow:0 0 0 1px #5b0f26;z-index:3}.zpane{position:absolute;top:0;z-index:20;border:1px solid var(--line);border-radius:12px;background-color:#fff;background-repeat:no-repeat;box-shadow:0 8px 30px #0003;pointer-events:none}</style>
+.so{position:relative}.so img{opacity:.4;filter:grayscale(.6)}.so::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(to top right,transparent calc(50% - 1.5px),rgba(91,15,38,.75) calc(50% - 1.5px),rgba(91,15,38,.75) calc(50% + 1.5px),transparent calc(50% + 1.5px)),linear-gradient(to top left,transparent calc(50% - 1.5px),rgba(91,15,38,.75) calc(50% - 1.5px),rgba(91,15,38,.75) calc(50% + 1.5px),transparent calc(50% + 1.5px))}.add.notifyb{background:var(--pink)!important;color:var(--wine)!important;border:1.5px solid var(--gold)!important}.pdfoot{margin:40px calc(50% - 50vw) -40px;width:100vw;background:linear-gradient(180deg,#2a0511,#1c030b);border-top:2px solid var(--gold)}@media(max-width:850px){.pdfoot{margin-bottom:-40px}}.product{cursor:pointer}.pdimg img[data-act=zoom]{cursor:zoom-in}.zhint{position:absolute;right:10px;bottom:10px;background:#000a;color:#fff;font-size:12px;padding:4px 9px;border-radius:12px;pointer-events:none}.zoomv{position:fixed;inset:0;z-index:300;background:#000e;display:flex;flex-direction:column}.zs{flex:1;overflow:auto;display:flex;touch-action:pan-x pan-y pinch-zoom;-webkit-overflow-scrolling:touch}.zs img{margin:auto;max-width:100%;max-height:100%;object-fit:contain;cursor:zoom-in;flex:none}.zs img.big{max-width:none;max-height:none;width:220%;height:auto;margin:0;cursor:zoom-out}.zx{position:absolute;top:10px;right:14px;z-index:2;width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:#5b0f26;font-size:28px;line-height:1}.zt{color:#fff;text-align:center;padding:8px;font-size:13px}@media(max-width:850px){.zs img.big{width:300%}}.pdgrid{position:relative}.zlens{position:absolute;pointer-events:none;border:1px solid #fff;background:rgba(91,15,38,.18);box-shadow:0 0 0 1px #5b0f26;z-index:3}.zpane{position:absolute;top:0;z-index:20;border:1px solid var(--line);border-radius:12px;background-color:#fff;background-repeat:no-repeat;box-shadow:0 8px 30px #0003;pointer-events:none}#boot{position:fixed;inset:0;z-index:400;background:var(--cream);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--wine)}#boot img{border-radius:50%;animation:bootp 1.2s ease-in-out infinite}@keyframes bootp{50%{transform:scale(1.08);opacity:.8}}</style>
 <script async src="https://checkout.razorpay.com/v1/checkout.js"></script>
 </head><body>
 <button id="langBtn" class="langbtn" aria-label="Change language"></button>
@@ -518,13 +518,16 @@ const toPath = h => String(h).replace(/^#/, "") || "/";
 function nav(h) { const p = toPath(h); if (location.pathname === p) route(); else { history.pushState(null, "", p); route(); } }
 function pickCat(name) { nav(catHash(name)); }
 function runSearch() { state.searchText = $("search").value.trim(); if (!state.searchText) return nav("/all"); nav("/search"); }
+function bootOn() { if ($("boot")) return; const d = document.createElement("div"); d.id = "boot"; d.innerHTML = '<img src="' + LOGO + '" alt="" width="84" height="84"><p>Loading...</p>'; document.body.appendChild(d); setTimeout(bootOff, 9000); }
+function bootOff() { const d = $("boot"); if (d) d.remove(); }
 function route() {
   const m = location.pathname.match(/^\/(\w*)\/?(.*)$/) || [], k = m[1] || "", arg = m[2] ? decodeURIComponent(m[2]) : "";
   if (k === "p") {
-    if (!state.loaded) { state.wantPd = arg; return; }
+    if (!state.loaded) { state.wantPd = arg; bootOn(); return; }
     state.wantPd = null;
+    if (state.pd && state.pd !== arg) state.pdDepth = Math.max(0, (state.pdDepth || 1) - 1);
     if (state.pd !== arg) openPd(arg, true);
-    return;
+    bootOff(); return;
   }
   if (state.pd) closePd(true);
   state.offers = false; state.cat = "";
@@ -553,15 +556,15 @@ function openPd(id, fromRoute) {
   { const r = [id, ...store.get("recent", []).filter(x => x !== id)].slice(0, 8); store.set("recent", r); }
   state.pd = id; state.rate = myReview(id)?.rating || 0; state.rphoto = "";
   $("pdv").hidden = false; document.body.classList.add("lock", "pdo"); $("pdv").scrollTop = 0;
-  if (!fromRoute) { state.pdPushed = true; history.pushState(null, "", "/p/" + encodeURIComponent(id)); }
+  if (!fromRoute) { state.pdPushed = true; state.pdDepth = (state.pdDepth || 0) + 1; history.pushState(null, "", "/p/" + encodeURIComponent(id)); }
   drawPd();
 }
 function closePd(fromPop) {
   if (!state.pd) return;
   state.pd = null; $("pdv").hidden = true; document.body.classList.remove("pdo");
   if ($("overlay").style.display !== "block") document.body.classList.remove("lock");
-  if (!fromPop) { if (state.pdPushed) { state.pdPushed = false; history.back(); } else { history.replaceState(null, "", "/"); route(); } }
-  else state.pdPushed = false;
+  if (!fromPop) { if (state.pdPushed) { const n = Math.max(1, state.pdDepth || 1); state.pdPushed = false; state.pdDepth = 0; history.go(-n); } else { history.replaceState(null, "", "/"); route(); } }
+  else { state.pdPushed = false; state.pdDepth = 0; }
 }
 function recHtml(p) {
   const words = n => new Set((n || "").toLowerCase().split(/[^a-z0-9]+/).filter(w => w.length > 3));
@@ -1027,7 +1030,7 @@ if (!db || Object.values(firebaseConfig).some(v => String(v).includes("PASTE_HER
     renderCats(); render(); updateBadges(); if (state.wantPd) route(); if (state.pd) { if (find(state.pd)) { const p = find(state.pd); document.querySelectorAll(`[data-actions="${CSS.escape(p.id)}"]`).forEach(el => el.innerHTML = actions(p)); } else closePd(); }
     if ($("overlay").style.display === "block") { if (state.mode === "cart") drawLines(); else if (state.mode === "wish") drawWishList(); }
   }, err => {
-    state.loaded = true;
+    state.loaded = true; bootOff();
     msg("Could not load products", err && err.code === "permission-denied" ? "Firestore rules are blocking reads. Publish the rules from the setup steps." : "Check your internet and the Firebase details, then refresh.");
   });
 }
