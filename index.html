@@ -704,7 +704,7 @@ async function submitReview() {
   const name = (u.displayName || u.email || "Customer").split(/[ @]/)[0].slice(0, 30), photo = state.rphoto || prev?.photo || "";
   const b = $("rbtn"); b.disabled = true; $("rerr").textContent = "";
   try { await setDoc(doc(db, "reviews", id + "_" + u.uid), {productId: id, uid: u.uid, name, rating: state.rate, text, ...(photo ? {photo} : {}), createdAt: prev?.createdAt || serverTimestamp()}); state.rphoto = ""; toast("Thank you for your review"); drawPdForm(); return; }
-  catch (e) { $("rerr").textContent = "Could not save your review. Please try again."; }
+  catch (e) { $("rerr").textContent = "Could not save your review. Please try again." + (e && e.code ? " (" + e.code + ")" : ""); }
   if ($("rbtn")) $("rbtn").disabled = false;
 }
 async function deleteReview() {
