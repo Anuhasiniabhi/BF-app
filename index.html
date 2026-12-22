@@ -284,7 +284,7 @@ body.v-cat #catStrip,body.v-cats #catStrip{display:none}
 @media(max-width:700px){.cats{gap:8px!important;--gg:8px}}
 @media(max-width:850px){.brand b .bn{font-size:1.22em}.brand b .bs{font-size:.64em;letter-spacing:0;white-space:nowrap}.brand b{font-size:17px!important;line-height:1.15}.brand small{font-size:11px!important}}
 @keyframes csmove{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-.so{position:relative}.so img{opacity:.4;filter:grayscale(.6)}.so::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(to top right,transparent calc(50% - 1.5px),rgba(91,15,38,.75) calc(50% - 1.5px),rgba(91,15,38,.75) calc(50% + 1.5px),transparent calc(50% + 1.5px)),linear-gradient(to top left,transparent calc(50% - 1.5px),rgba(91,15,38,.75) calc(50% - 1.5px),rgba(91,15,38,.75) calc(50% + 1.5px),transparent calc(50% + 1.5px))}.add.notifyb{background:var(--pink)!important;color:var(--wine)!important;border:1.5px solid var(--gold)!important}.pdfoot{margin:40px calc(50% - 50vw) -40px;width:100vw;background:linear-gradient(180deg,#2a0511,#1c030b);border-top:2px solid var(--gold)}@media(max-width:850px){.pdfoot{margin-bottom:-40px}}</style>
+.so{position:relative}.so img{opacity:.4;filter:grayscale(.6)}.so::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(to top right,transparent calc(50% - 1.5px),rgba(91,15,38,.75) calc(50% - 1.5px),rgba(91,15,38,.75) calc(50% + 1.5px),transparent calc(50% + 1.5px)),linear-gradient(to top left,transparent calc(50% - 1.5px),rgba(91,15,38,.75) calc(50% - 1.5px),rgba(91,15,38,.75) calc(50% + 1.5px),transparent calc(50% + 1.5px))}.add.notifyb{background:var(--pink)!important;color:var(--wine)!important;border:1.5px solid var(--gold)!important}.pdfoot{margin:40px calc(50% - 50vw) -40px;width:100vw;background:linear-gradient(180deg,#2a0511,#1c030b);border-top:2px solid var(--gold)}@media(max-width:850px){.pdfoot{margin-bottom:-40px}}.product{cursor:pointer}.pdimg img[data-act=zoom]{cursor:zoom-in}.zhint{position:absolute;right:10px;bottom:10px;background:#000a;color:#fff;font-size:12px;padding:4px 9px;border-radius:12px;pointer-events:none}.zoomv{position:fixed;inset:0;z-index:300;background:#000e;display:flex;flex-direction:column}.zs{flex:1;overflow:auto;display:flex;touch-action:pan-x pan-y pinch-zoom;-webkit-overflow-scrolling:touch}.zs img{margin:auto;max-width:100%;max-height:100%;object-fit:contain;cursor:zoom-in;flex:none}.zs img.big{max-width:none;max-height:none;width:220%;height:auto;margin:0;cursor:zoom-out}.zx{position:absolute;top:10px;right:14px;z-index:2;width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:#5b0f26;font-size:28px;line-height:1}.zt{color:#fff;text-align:center;padding:8px;font-size:13px}@media(max-width:850px){.zs img.big{width:300%}}</style>
 <script async src="https://checkout.razorpay.com/v1/checkout.js"></script>
 </head><body>
 <button id="langBtn" class="langbtn" aria-label="Change language"></button>
@@ -487,7 +487,7 @@ const myReview = id => state.user ? state.reviews.find(r => r.productId === id &
 const pic = p => p.image ? `<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy" decoding="async">` : `<img class="phl" src="${LOGO}" alt="">`;
 function card(p) {
   const w = state.wish.includes(p.id), off = discount(p);
-  return `<article class="product"><button class="heart" data-act="wish" data-id="${esc(p.id)}" aria-pressed="${w}" aria-label="${w ? "Remove from wishlist" : "Add to wishlist"}">${w ? "♥" : "♡"}</button>
+  return `<article class="product" data-act="open" data-id="${esc(p.id)}"><button class="heart" data-act="wish" data-id="${esc(p.id)}" aria-pressed="${w}" aria-label="${w ? "Remove from wishlist" : "Add to wishlist"}">${w ? "♥" : "♡"}</button>
     <div class="pic${soldOut(p) ? " so" : ""}" data-act="open" data-id="${esc(p.id)}">${pic(p)}</div>
     <div class="details"><h3 data-act="open" data-id="${esc(p.id)}">${esc(p.name)}</h3><div class="muted">${esc(catLabel(p.cat))}</div>${ratingLine(p.id)}
       <div class="bottom"><div class="prow"><span class="price">${money(p.price)}</span>${p.mrp > p.price ? `<s>${money(p.mrp)}</s><span class="off">${off}% OFF</span>` : ""}</div>
@@ -577,7 +577,7 @@ function drawPd() {
   const off = discount(p), w = state.wish.includes(p.id);
   $("pdCartN").textContent = itemCount();
   $("pdBody").innerHTML = `<div class="pdgrid">
-    <div class="pdimg${soldOut(p) ? " so" : ""}"><button class="pdshare" data-act="share" data-id="${esc(p.id)}" aria-label="Share"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#5b0f26" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg></button><button class="heart2 pdheart" data-act="wish" data-id="${esc(p.id)}" aria-label="Save to wishlist">${w ? "♥" : "♡"}</button>${p.image ? `<img src="${esc(p.image)}" alt="${esc(p.name)}">` : `<img class="phl" src="${LOGO}" alt="">`}</div>
+    <div class="pdimg${soldOut(p) ? " so" : ""}"><button class="pdshare" data-act="share" data-id="${esc(p.id)}" aria-label="Share"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#5b0f26" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg></button><button class="heart2 pdheart" data-act="wish" data-id="${esc(p.id)}" aria-label="Save to wishlist">${w ? "♥" : "♡"}</button>${p.image ? `<img src="${esc(p.image)}" alt="${esc(p.name)}" data-act="zoom" data-src="${esc(p.image)}">` : `<img class="phl" src="${LOGO}" alt="">`}<span class="zhint">Tap to zoom</span></div>
     <div class="pdinfo">
       <span class="chip">${esc(catLabel(p.cat) || "General")}</span>
       <h1>${esc(p.name)}</h1>
@@ -597,6 +597,18 @@ function drawPd() {
   { const f = $("footer"); if (f) $("pdBody").insertAdjacentHTML("beforeend", '<footer class="pdfoot">' + f.innerHTML.replace(/ id="[^"]*"/g, "") + "</footer>"); }
   drawPdReviews(); drawPdForm();
 }
+function openZoom(src) {
+  if (!src) return; closeZoom();
+  const d = document.createElement("div"); d.id = "zoomv"; d.className = "zoomv";
+  d.innerHTML = '<button class="zx" data-act="zoomclose" aria-label="Close">&times;</button><div class="zs"><img src="' + esc(src) + '" alt="" data-act="zoomimg"></div><div class="zt">Tap the photo to zoom in and out</div>';
+  document.body.appendChild(d); document.body.style.overflow = "hidden";
+}
+function closeZoom() { const d = $("zoomv"); if (d) { d.remove(); document.body.style.overflow = ""; } }
+function zoomToggle(e) {
+  const img = e.target, box = img.parentElement, on = img.classList.toggle("big");
+  if (on) { const r = img.getBoundingClientRect(), fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height; requestAnimationFrame(() => { box.scrollLeft = fx * img.clientWidth - box.clientWidth / 2; box.scrollTop = fy * img.clientHeight - box.clientHeight / 2; }); }
+}
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeZoom(); });
 function renderRecent() {
   const box = $("recent"); if (!box) return;
   const l = store.get("recent", []).map(find).filter(Boolean).slice(0, 8);
@@ -953,6 +965,9 @@ document.addEventListener("click", e => {
     case "banner": { const c = t.dataset.cat || bannerCat(t.dataset.kw); if (c) pickCat(c); else nav("/all"); break; }
     case "slide": $("slides").scrollTo({left: Number(t.dataset.i) * $("slides").clientWidth, behavior: "smooth"}); break;
     case "open": openPd(id); break;
+    case "zoom": openZoom(t.dataset.src); break;
+    case "zoomclose": closeZoom(); break;
+    case "zoomimg": zoomToggle(e); break;
     case "notifyme": { if (state.pd !== id) openPd(id); const b = $("nbox"); if (b) { b.hidden = false; $("nphone")?.focus(); } break; }
     case "pdclose": case "pdbg": closePd(); break;
     case "rate": state.rate = Number(t.dataset.v); document.querySelectorAll("#pick button").forEach((b, i) => b.classList.toggle("on", i < state.rate)); if ($("rerr")) $("rerr").textContent = ""; break;
