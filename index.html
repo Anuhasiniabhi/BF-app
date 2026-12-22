@@ -284,7 +284,7 @@ body.v-cat #catStrip,body.v-cats #catStrip{display:none}
 @media(max-width:700px){.cats{gap:8px!important;--gg:8px}}
 @media(max-width:850px){.brand b .bn{font-size:1.22em}.brand b .bs{font-size:.64em;letter-spacing:0;white-space:nowrap}.brand b{font-size:17px!important;line-height:1.15}.brand small{font-size:11px!important}}
 @keyframes csmove{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-.so{position:relative}.so img{opacity:.4;filter:grayscale(.6)}.so::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(to top right,transparent calc(50% - 1.5px),rgba(91,15,38,.75) calc(50% - 1.5px),rgba(91,15,38,.75) calc(50% + 1.5px),transparent calc(50% + 1.5px)),linear-gradient(to top left,transparent calc(50% - 1.5px),rgba(91,15,38,.75) calc(50% - 1.5px),rgba(91,15,38,.75) calc(50% + 1.5px),transparent calc(50% + 1.5px))}.add.notifyb{background:var(--pink)!important;color:var(--wine)!important;border:1.5px solid var(--gold)!important}</style>
+.so{position:relative}.so img{opacity:.4;filter:grayscale(.6)}.so::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(to top right,transparent calc(50% - 1.5px),rgba(91,15,38,.75) calc(50% - 1.5px),rgba(91,15,38,.75) calc(50% + 1.5px),transparent calc(50% + 1.5px)),linear-gradient(to top left,transparent calc(50% - 1.5px),rgba(91,15,38,.75) calc(50% - 1.5px),rgba(91,15,38,.75) calc(50% + 1.5px),transparent calc(50% + 1.5px))}.add.notifyb{background:var(--pink)!important;color:var(--wine)!important;border:1.5px solid var(--gold)!important}.pdfoot{margin:40px calc(50% - 50vw) -40px;width:100vw;background:linear-gradient(180deg,#2a0511,#1c030b);border-top:2px solid var(--gold)}@media(max-width:850px){.pdfoot{margin-bottom:-40px}}</style>
 <script async src="https://checkout.razorpay.com/v1/checkout.js"></script>
 </head><body>
 <button id="langBtn" class="langbtn" aria-label="Change language"></button>
@@ -594,6 +594,7 @@ function drawPd() {
     </div></div>
     ${recHtml(p)}
     <section class="revs"><h2>Customer reviews</h2><div id="pdSum"></div><div id="pdForm"></div><div id="pdList"></div></section>`;
+  { const f = $("footer"); if (f) $("pdBody").insertAdjacentHTML("beforeend", '<footer class="pdfoot">' + f.innerHTML.replace(/ id="[^"]*"/g, "") + "</footer>"); }
   drawPdReviews(); drawPdForm();
 }
 function renderRecent() {
