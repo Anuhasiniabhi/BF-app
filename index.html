@@ -284,7 +284,7 @@ body.v-cat #catStrip,body.v-cats #catStrip{display:none}
 @media(max-width:700px){.cats{gap:8px!important;--gg:8px}}
 @media(max-width:850px){.brand b .bn{font-size:1.22em}.brand b .bs{font-size:.64em;letter-spacing:0;white-space:nowrap}.brand b{font-size:17px!important;line-height:1.15}.brand small{font-size:11px!important}}
 @keyframes csmove{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-.so{position:relative}.so img{opacity:.4;filter:grayscale(.6)}.so::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(to top right,transparent calc(50% - 1.5px),rgba(91,15,38,.75) calc(50% - 1.5px),rgba(91,15,38,.75) calc(50% + 1.5px),transparent calc(50% + 1.5px)),linear-gradient(to top left,transparent calc(50% - 1.5px),rgba(91,15,38,.75) calc(50% - 1.5px),rgba(91,15,38,.75) calc(50% + 1.5px),transparent calc(50% + 1.5px))}.add.notifyb{background:var(--pink)!important;color:var(--wine)!important;border:1.5px solid var(--gold)!important}.pdfoot{margin:40px calc(50% - 50vw) -40px;width:100vw;background:linear-gradient(180deg,#2a0511,#1c030b);border-top:2px solid var(--gold)}@media(max-width:850px){.pdfoot{margin-bottom:-40px}}.product{cursor:pointer}.pdimg img[data-act=zoom]{cursor:zoom-in}.zhint{position:absolute;right:10px;bottom:10px;background:#000a;color:#fff;font-size:12px;padding:4px 9px;border-radius:12px;pointer-events:none}.zoomv{position:fixed;inset:0;z-index:300;background:#000e;display:flex;flex-direction:column}.zs{flex:1;overflow:auto;display:flex;touch-action:pan-x pan-y pinch-zoom;-webkit-overflow-scrolling:touch}.zs img{margin:auto;max-width:100%;max-height:100%;object-fit:contain;cursor:zoom-in;flex:none}.zs img.big{max-width:none;max-height:none;width:220%;height:auto;margin:0;cursor:zoom-out}.zx{position:absolute;top:10px;right:14px;z-index:2;width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:#5b0f26;font-size:28px;line-height:1}.zt{color:#fff;text-align:center;padding:8px;font-size:13px}@media(max-width:850px){.zs img.big{width:300%}}</style>
+.so{position:relative}.so img{opacity:.4;filter:grayscale(.6)}.so::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(to top right,transparent calc(50% - 1.5px),rgba(91,15,38,.75) calc(50% - 1.5px),rgba(91,15,38,.75) calc(50% + 1.5px),transparent calc(50% + 1.5px)),linear-gradient(to top left,transparent calc(50% - 1.5px),rgba(91,15,38,.75) calc(50% - 1.5px),rgba(91,15,38,.75) calc(50% + 1.5px),transparent calc(50% + 1.5px))}.add.notifyb{background:var(--pink)!important;color:var(--wine)!important;border:1.5px solid var(--gold)!important}.pdfoot{margin:40px calc(50% - 50vw) -40px;width:100vw;background:linear-gradient(180deg,#2a0511,#1c030b);border-top:2px solid var(--gold)}@media(max-width:850px){.pdfoot{margin-bottom:-40px}}.product{cursor:pointer}.pdimg img[data-act=zoom]{cursor:zoom-in}.zhint{position:absolute;right:10px;bottom:10px;background:#000a;color:#fff;font-size:12px;padding:4px 9px;border-radius:12px;pointer-events:none}.zoomv{position:fixed;inset:0;z-index:300;background:#000e;display:flex;flex-direction:column}.zs{flex:1;overflow:auto;display:flex;touch-action:pan-x pan-y pinch-zoom;-webkit-overflow-scrolling:touch}.zs img{margin:auto;max-width:100%;max-height:100%;object-fit:contain;cursor:zoom-in;flex:none}.zs img.big{max-width:none;max-height:none;width:220%;height:auto;margin:0;cursor:zoom-out}.zx{position:absolute;top:10px;right:14px;z-index:2;width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:#5b0f26;font-size:28px;line-height:1}.zt{color:#fff;text-align:center;padding:8px;font-size:13px}@media(max-width:850px){.zs img.big{width:300%}}.pdgrid{position:relative}.zlens{position:absolute;pointer-events:none;border:1px solid #fff;background:rgba(91,15,38,.18);box-shadow:0 0 0 1px #5b0f26;z-index:3}.zpane{position:absolute;top:0;z-index:20;border:1px solid var(--line);border-radius:12px;background-color:#fff;background-repeat:no-repeat;box-shadow:0 8px 30px #0003;pointer-events:none}</style>
 <script async src="https://checkout.razorpay.com/v1/checkout.js"></script>
 </head><body>
 <button id="langBtn" class="langbtn" aria-label="Change language"></button>
@@ -609,6 +609,27 @@ function zoomToggle(e) {
   if (on) { const r = img.getBoundingClientRect(), fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height; requestAnimationFrame(() => { box.scrollLeft = fx * img.clientWidth - box.clientWidth / 2; box.scrollTop = fy * img.clientHeight - box.clientHeight / 2; }); }
 }
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeZoom(); });
+const hoverZoom = matchMedia("(hover:hover) and (min-width:851px)");
+function lensOff() { document.querySelectorAll(".zlens,.zpane").forEach(x => x.remove()); }
+document.addEventListener("mousemove", e => {
+  if (!hoverZoom.matches) return;
+  const img = e.target.closest && e.target.closest(".pdimg img[data-act=zoom]");
+  if (!img) { if (document.querySelector(".zpane")) lensOff(); return; }
+  const box = img.closest(".pdimg"), grid = box.parentElement, r = box.getBoundingClientRect();
+  let lens = box.querySelector(".zlens"), pane = grid.querySelector(".zpane");
+  if (!lens) {
+    lens = document.createElement("div"); lens.className = "zlens"; box.appendChild(lens);
+    pane = document.createElement("div"); pane.className = "zpane"; grid.appendChild(pane);
+    pane.style.backgroundImage = 'url("' + img.dataset.src.replace(/"/g, "%22") + '")';
+    const pl = r.right - grid.getBoundingClientRect().left + 24; pane.style.width = Math.min(r.width, innerWidth - r.right - 24 - 20) + "px"; pane.style.height = r.height + "px"; pane.style.left = pl + "px";
+  }
+  const Z = 3, ls = r.width / Z;
+  let x = Math.min(Math.max(e.clientX - r.left - ls / 2, 0), r.width - ls), y = Math.min(Math.max(e.clientY - r.top - ls / 2, 0), r.height - ls);
+  lens.style.cssText = "width:" + ls + "px;height:" + ls + "px;left:" + x + "px;top:" + y + "px";
+  pane.style.backgroundSize = r.width * Z + "px " + r.height * Z + "px";
+  pane.style.backgroundPosition = -x * Z + "px " + -y * Z + "px";
+});
+document.addEventListener("mouseleave", lensOff);
 function renderRecent() {
   const box = $("recent"); if (!box) return;
   const l = store.get("recent", []).map(find).filter(Boolean).slice(0, 8);
