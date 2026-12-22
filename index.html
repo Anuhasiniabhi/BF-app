@@ -834,7 +834,7 @@ if (auth) onAuthStateChanged(auth, async u => {
 });
 async function login() {
   if (!auth) return toast("Shop setup is not finished.");
-  try { await signInWithPopup(auth, new GoogleAuthProvider()); toast("Logged in"); }
+  try { { const gp = new GoogleAuthProvider(); gp.setCustomParameters({prompt: "select_account consent"}); await signInWithPopup(auth, gp); } toast("Logged in"); }
   catch (e) { toast(e.code === "auth/popup-closed-by-user" || e.code === "auth/cancelled-popup-request" ? "Login cancelled" : e.code === "auth/popup-blocked" ? "Please allow pop-ups, or open the shop in Chrome." : "Could not log in. Please try again."); }
 }
 const STATUS_TXT = {"new": ["Order received", ""], "payment pending": ["Payment pending", ""], "paid": ["Paid", "ok"], "packed": ["Packed", "ok"], "shipped": ["On the way", "ok"], "delivered": ["Delivered", "ok"], "cancelled": ["Cancelled", "bad"], "payment cancelled": ["Payment cancelled", "bad"]};
