@@ -641,7 +641,7 @@ document.addEventListener("mousemove", e => {
     pane.style.backgroundImage = 'url("' + img.dataset.src.replace(/"/g, "%22") + '")';
     const pl = r.right - grid.getBoundingClientRect().left + 24; pane.style.width = Math.min(r.width, innerWidth - r.right - 24 - 20) + "px"; pane.style.height = r.height + "px"; pane.style.left = pl + "px";
   }
-  const Z = Math.min(3, Math.max(1.5, img.naturalWidth / r.width)), ls = r.width / Z;
+  const Z = Math.min(3, Math.max(2, img.naturalWidth / r.width * 1.25)), ls = r.width / Z;
   let x = Math.min(Math.max(e.clientX - r.left - ls / 2, 0), r.width - ls), y = Math.min(Math.max(e.clientY - r.top - ls / 2, 0), r.height - ls);
   lens.style.cssText = "width:" + ls + "px;height:" + ls + "px;left:" + x + "px;top:" + y + "px";
   pane.style.backgroundSize = r.width * Z + "px " + r.height * Z + "px";
