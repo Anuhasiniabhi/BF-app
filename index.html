@@ -792,8 +792,10 @@ function drawLines(first) {
       <h3>Shipping details · ஷிப்பிங் விவரம்</h3>
       <div class="f" data-f="name"><label for="cname">Full name</label><input id="cname" autocomplete="name" maxlength="60" value="${esc(saved.name || state.user?.displayName || "")}"><div class="err">Enter your name using letters only.</div></div>
       <div class="f" data-f="phone"><label for="cphone">Mobile number</label><input id="cphone" inputmode="numeric" autocomplete="tel-national" placeholder="10 digit number" value="${esc(String(saved.phone || "").replace(/\D/g, "").slice(-10))}"><div class="err">Enter a valid 10 digit mobile number.</div></div>
-      <div class="f" data-f="addr"><label for="caddr">Address</label><textarea id="caddr" rows="3" maxlength="250" autocomplete="street-address" placeholder="House number, street, area, town">${esc(saved.addr || "")}</textarea><div class="err">Enter your delivery address.</div></div>
       <div class="f" data-f="pin"><label for="cpin">Pincode</label><input id="cpin" inputmode="numeric" autocomplete="postal-code" placeholder="6 digit pincode" value="${esc(String(saved.pin || "").replace(/\D/g, "").slice(0, 6))}"><div class="err">Enter a valid 6 digit pincode.</div><small id="pinPlace" style="display:block;color:var(--wine);margin-top:4px"></small></div>
+      <div class="f" data-f="town"><label for="ctown">Town / area</label><input id="ctown" maxlength="60" autocomplete="address-level2" placeholder="Filled from your pincode" value="${esc(saved.town || "")}"><div class="err">Enter your town or area.</div></div>
+      <div class="f" data-f="state"><label for="cstate">State</label><input id="cstate" maxlength="40" autocomplete="address-level1" placeholder="Filled from your pincode" value="${esc(saved.state || "")}"><div class="err">Enter your state.</div></div>
+      <div class="f" data-f="addr"><label for="caddr">Address (house number, street, area)</label><textarea id="caddr" rows="2" maxlength="200" autocomplete="street-address" placeholder="House number, street, area">${esc(saved.addr || "")}</textarea><div class="err">Enter your delivery address.</div></div>
       <h3>Payment</h3>
       ${RAZORPAY_KEY_ID.includes("xxxx") ? "" : `<label class="pay"><input type="radio" name="pay" value="online" checked><span><b>Pay online</b><small>UPI, cards and net banking through Razorpay</small></span></label>`}
       <label class="pay"><input type="radio" name="pay" value="cod"${RAZORPAY_KEY_ID.includes("xxxx") ? " checked" : ""}><span><b>Cash on delivery</b><small>Pay when your order arrives</small></span></label>
@@ -838,7 +840,7 @@ if (auth) onAuthStateChanged(auth, async u => {
   if (state.pd) drawPdForm();
   if ($("overlay").style.display === "block") {
     if (state.mode === "account") drawAccount();
-    else if (state.mode === "cart") { if ($("form")) Object.assign(saved, {name: $("cname").value, phone: $("cphone").value, addr: $("caddr").value, pin: $("cpin").value}); drawLines(true); }
+    else if (state.mode === "cart") { if ($("form")) Object.assign(saved, {name: $("cname").value, phone: $("cphone").value, addr: $("caddr").value, pin: $("cpin").value, town: $("ctown")?.value, state: $("cstate")?.value}); drawLines(true); }
   }
 });
 async function login() {
@@ -877,14 +879,16 @@ async function drawAccount() {
   }
 }
 function validate() {
-  const v = {name: $("cname").value.replace(/\s+/g, " ").trim(), phone: $("cphone").value.trim(), addr: $("caddr").value.replace(/\s+/g, " ").trim(), pin: $("cpin").value.trim()};
+  const v = {name: $("cname").value.replace(/\s+/g, " ").trim(), phone: $("cphone").value.trim(), addr: $("caddr").value.replace(/\s+/g, " ").trim(), pin: $("cpin").value.trim(), town: ($("ctown")?.value || "").replace(/\s+/g, " ").trim(), state: ($("cstate")?.value || "").replace(/\s+/g, " ").trim(), area: $("pinPlace")?.textContent || ""};
   const checks = {
     name: [/^[\p{L}\p{M}][\p{L}\p{M} .'’-]{1,59}$/u.test(v.name), "Enter your name using letters only (no numbers)."],
     phone: [/^[6-9]\d{9}$/.test(v.phone) && !/^(\d)\1{9}$/.test(v.phone), "Enter a valid 10 digit mobile number. Digits only, starting with 6, 7, 8 or 9."],
-    addr: [v.addr.length >= 10 && v.addr.length <= 250 && /\p{L}/u.test(v.addr), "Enter your full address: house number, street, area and town."],
+    addr: [v.addr.length >= 5 && v.addr.length <= 200 && /\p{L}/u.test(v.addr), "Enter your address: house number, street and area."],
+    state: [/^[\p{L}\p{M}][\p{L}\p{M} &.'’()-]{1,39}$/u.test(v.state), "Enter your state."],
+    town: [/^[\p{L}\p{M}][\p{L}\p{M} .'’()-]{1,59}$/u.test(v.town), "Enter your town or area."],
     pin: [/^[1-9]\d{5}$/.test(v.pin), "Enter a valid 6 digit pincode."]
   };
-  const input = {name: "cname", phone: "cphone", addr: "caddr", pin: "cpin"};
+  const input = {name: "cname", phone: "cphone", addr: "caddr", town: "ctown", state: "cstate", pin: "cpin"};
   let first = null;
   for (const k in checks) {
     const f = document.querySelector(`.f[data-f="${k}"]`);
@@ -927,7 +931,7 @@ function confirmOrder(v, mode) {
   return new Promise(ok => {
     const s = sub(), d = delivery(), n = itemCount();
     const w = document.createElement("div"); w.className = "cfm";
-    w.innerHTML = `<div class="cfmbox" role="dialog" aria-modal="true"><h3>Confirm your order</h3><p>${n} item${n === 1 ? "" : "s"} · Total <b>${money(s + d)}</b></p><p class="muted">${mode === "cod" ? "Cash on delivery" : "Online payment"}<br>${esc(v.name)} · ${esc(v.phone)}<br>${esc(v.addr)}, ${esc(v.pin)}</p><div class="cfmb"><button type="button" class="cfmno">Go back</button><button type="button" class="cfmyes">Yes, place order</button></div></div>`;
+    w.innerHTML = `<div class="cfmbox" role="dialog" aria-modal="true"><h3>Confirm your order</h3><p>${n} item${n === 1 ? "" : "s"} · Total <b>${money(s + d)}</b></p><p class="muted">${mode === "cod" ? "Cash on delivery" : "Online payment"}<br>${esc(v.name)} · ${esc(v.phone)}<br>${esc([v.addr, v.town, v.area, v.state, v.pin].filter(Boolean).join(", "))}</p><div class="cfmb"><button type="button" class="cfmno">Go back</button><button type="button" class="cfmyes">Yes, place order</button></div></div>`;
     const done = r => { w.remove(); ok(r); };
     w.querySelector(".cfmno").onclick = () => done(false); w.querySelector(".cfmyes").onclick = () => done(true);
     w.onclick = e => { if (e.target === w) done(false); };
@@ -941,9 +945,9 @@ async function place() {
   if (!db) return toast("Shop setup is not finished.");
   const mode = document.querySelector('input[name="pay"]:checked').value;
   if (!await confirmOrder(v, mode)) return;
-  store.set("customer", {name: v.name, phone: v.phone, addr: v.addr, pin: v.pin});
+  store.set("customer", {name: v.name, phone: v.phone, addr: v.addr, pin: v.pin, town: v.town, state: v.state});
   const s = sub(), d = delivery(), total = s + d;
-  const order = {items, name: v.name, phone: v.phone, address: `${v.addr}, ${v.pin}`, subtotal: s, delivery: d, total, mode, status: mode === "online" ? "payment pending" : "new", createdAt: serverTimestamp()};
+  const order = {items, name: v.name, phone: v.phone, address: [v.addr, v.town, v.area, v.state, v.pin].filter(Boolean).join(", "), subtotal: s, delivery: d, total, mode, status: mode === "online" ? "payment pending" : "new", createdAt: serverTimestamp()};
   order.uid = state.user.uid; order.email = state.user.email || "";
   const btn = $("placeBtn"); btn.disabled = true; btn.textContent = "Placing order…";
   const reset = () => { btn.disabled = false; setPlaceLabel(); };
@@ -973,14 +977,16 @@ async function place() {
 }
 
 let pinLast = "";
+const auto = {};
+function fillTown(n, st) { [["ctown", n], ["cstate", st]].forEach(([id, val]) => { const t = $(id); if (t && val && (!t.value.trim() || t.value === auto[id])) { t.value = val; auto[id] = val; t.closest(".f")?.classList.remove("bad"); } }); }
 function pinLookup(v) {
   const o = $("pinPlace"); if (!o) return;
   if (v.length < 6) { o.textContent = ""; pinLast = ""; return; }
   if (v === pinLast) return; pinLast = v; o.textContent = "";
   const get = (url, ms) => { const ac = new AbortController(); setTimeout(() => ac.abort(), ms); return fetch(url, {signal: ac.signal}).then(r => { if (!r.ok) throw 0; return r.json(); }); };
   const show = t => { if ($("cpin")?.value === v && $("pinPlace")) $("pinPlace").textContent = t; return !!t; };
-  get("https://api.postalpincode.in/pincode/" + v, 7000).then(j => { const po = j?.[0]?.PostOffice?.[0]; if (!po || !show([...new Set([po.Name, po.District, po.State].filter(Boolean))].join(", "))) throw 0; })
-    .catch(() => get("https://api.zippopotam.us/in/" + v, 7000).then(j => { const pl = j?.places?.[0]; if (!pl || !show(pl["place name"] + ", " + pl.state)) throw 0; }))
+  get("https://api.postalpincode.in/pincode/" + v, 7000).then(j => { const po = j?.[0]?.PostOffice?.[0]; if (!po) throw 0; fillTown(po.Name, po.State); show(po.District || ""); })
+    .catch(() => get("https://api.zippopotam.us/in/" + v, 7000).then(j => { const pl = j?.places?.[0]; if (!pl) throw 0; fillTown(pl["place name"], pl.state); show(""); }))
     .catch(() => { if (pinLast === v) pinLast = ""; });
 }
 /* digits only in phone and pincode, letters only in name */
@@ -989,7 +995,7 @@ document.addEventListener("input", e => {
   if (t.id === "cphone") { let d = t.value.replace(/\D/g, ""); if (d.length === 12 && d.startsWith("91")) d = d.slice(2); else if (d.length === 11 && d.startsWith("0")) d = d.slice(1); t.value = d.slice(0, 10); }
   else if (t.id === "cpin") { t.value = t.value.replace(/\D/g, "").slice(0, 6); pinLookup(t.value); }
   else if (t.id === "cname") t.value = t.value.replace(/[0-9_@#$%^&*()+=\[\]{}<>\\|/~`!?;:,"]/g, "");
-  if (["cname", "cphone", "caddr", "cpin"].includes(t.id)) t.closest(".f")?.classList.remove("bad");
+  if (["cname", "cphone", "caddr", "ctown", "cstate", "cpin"].includes(t.id)) t.closest(".f")?.classList.remove("bad");
 });
 document.addEventListener("submit", e => { if (e.target.id !== "pdSF") return; e.preventDefault(); const v = $("pdSearch").value.trim(); $("pdSearch").value = ""; $("search").value = v; state.searchText = v; closePd(); setTimeout(runSearch, 60); });
 /* ---------- events ---------- */
