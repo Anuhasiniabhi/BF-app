@@ -863,7 +863,7 @@ async function drawAccount() {
     return;
   }
   const u = state.user;
-  $("dBody").innerHTML = `<p style="margin:6px 0 2px"><b>${esc(u.displayName || "Welcome")}</b><br><span class="muted">${esc(u.email || "")}</span></p><h3>My orders · என் ஆர்டர்கள்</h3><div id="myOrders" class="muted" style="padding:10px 0">Loading…</div><button class="wide wa" data-act="logout">Log out</button>`;
+  $("dBody").innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 2px"><p style="margin:0;min-width:0"><b>${esc(u.displayName || "Welcome")}</b><br><span class="muted" style="word-break:break-all">${esc(u.email || "")}</span></p><button data-act="logout" style="flex:none;padding:8px 14px;border-radius:20px;border:1px solid var(--line,#c9a45c);background:#fff;color:#5b0f26;font-weight:700;cursor:pointer">Log out</button></div><h3>My orders · என் ஆர்டர்கள்</h3><div id="myOrders" class="muted" style="padding:10px 0">Loading…</div>`;
   try {
     const s = await getDocs(query(collection(db, "orders"), where("uid", "==", u.uid)));
     if (state.user?.uid !== u.uid || state.mode !== "account") return;
