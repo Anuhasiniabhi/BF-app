@@ -670,7 +670,7 @@ function drawPdForm() {
   box.innerHTML = `<div class="rform"><b>${mine ? "Your review" : "Write a review"}</b>
     <div class="pick" id="pick">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-act="rate" data-v="${n}" class="${n <= state.rate ? "on" : ""}" aria-label="${n} star">★</button>`).join("")}</div>
     <textarea id="rtext" rows="3" maxlength="500" placeholder="Tell others what you liked (optional)">${esc(mine?.text || "")}</textarea>
-    <div class="rpick"><label class="rph">Add a photo (optional)<input type="file" id="rfile" accept="image/*" hidden></label><span id="rfname" class="muted" style="font-size:13px">${mine?.photo ? "Photo added" : ""}</span></div>
+    <div class="rpick"><label class="rph">Add a photo (optional)<input type="file" id="rfile" accept="image/*" hidden></label><span id="rfname" class="muted" style="font-size:13px">${mine?.photo ? "Photo added" : ""}</span></div>${mine?.photo ? `<img id="rthumb" class="rphoto" src="${esc(mine.photo)}" alt="Your photo">` : `<img id="rthumb" class="rphoto" alt="Your photo" hidden>`}
     <div class="err2" id="rerr"></div>
     <button type="button" class="wide2" id="rbtn" data-act="submitreview" style="background:var(--wine);color:#fff">${mine ? "Update review" : "Submit review"}</button>
     ${mine ? `<button type="button" class="rm" data-act="delreview" style="margin-top:10px">Delete my review</button>` : ""}</div>`;
@@ -694,7 +694,7 @@ document.addEventListener("change", async e => {
   if (e.target.id !== "rfile") return; const f = e.target.files[0]; if (!f) return;
   if (!/^image\//.test(f.type)) { $("rerr").textContent = "Please choose a photo."; return; }
   $("rfname").textContent = "Preparing photo..."; state.rphoto = await reviewPhoto(f);
-  $("rfname").textContent = state.rphoto ? "Photo ready" : "Could not read this photo"; 
+  $("rfname").textContent = state.rphoto ? "Photo ready" : "Could not read this photo"; if (state.rphoto && $("rthumb")) { $("rthumb").src = state.rphoto; $("rthumb").hidden = false; }
 });
 async function submitReview() {
   if (!state.user) return login();
