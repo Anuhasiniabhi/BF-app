@@ -979,7 +979,7 @@ function pinLookup(v) {
   if (v === pinLast) return; pinLast = v; o.textContent = "";
   const get = (url, ms) => { const ac = new AbortController(); setTimeout(() => ac.abort(), ms); return fetch(url, {signal: ac.signal}).then(r => { if (!r.ok) throw 0; return r.json(); }); };
   const show = t => { if ($("cpin")?.value === v && $("pinPlace")) $("pinPlace").textContent = t; return !!t; };
-  get("https://api.postalpincode.in/pincode/" + v, 7000).then(j => { const po = j?.[0]?.PostOffice?.[0]; if (!po || !show(po.District + ", " + po.State)) throw 0; })
+  get("https://api.postalpincode.in/pincode/" + v, 7000).then(j => { const po = j?.[0]?.PostOffice?.[0]; if (!po || !show([...new Set([po.Name, po.District, po.State].filter(Boolean))].join(", "))) throw 0; })
     .catch(() => get("https://api.zippopotam.us/in/" + v, 7000).then(j => { const pl = j?.places?.[0]; if (!pl || !show(pl["place name"] + ", " + pl.state)) throw 0; }))
     .catch(() => { if (pinLast === v) pinLast = ""; });
 }
