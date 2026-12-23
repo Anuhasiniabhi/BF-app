@@ -641,7 +641,7 @@ document.addEventListener("mousemove", e => {
     lens = document.createElement("div"); lens.className = "zlens"; box.appendChild(lens);
     lens.style.backgroundImage = 'url("' + img.dataset.src.replace(/"/g, "%22") + '")';
   }
-  const Z = Math.min(4, Math.max(2.5, img.naturalWidth / r.width * 1.25)), L = Math.round(Math.min(200, r.width * 0.5, r.height * 0.9));
+  const Z = Math.min(4, Math.max(2.5, img.naturalWidth / r.width * 1.25)), L = Math.round(Math.min(240, r.width * 0.6, r.height * 0.95));
   const cx = Math.min(Math.max(e.clientX - r.left, 0), r.width), cy = Math.min(Math.max(e.clientY - r.top, 0), r.height);
   const x = Math.min(Math.max(cx - L / 2, 0), r.width - L), y = Math.min(Math.max(cy - L / 2, 0), r.height - L);
   lens.style.left = (r.left - br.left + x) + "px"; lens.style.top = (r.top - br.top + y) + "px";
