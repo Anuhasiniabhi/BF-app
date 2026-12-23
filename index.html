@@ -978,7 +978,7 @@ async function place() {
 
 let pinLast = "";
 const auto = {};
-function fillTown(n, st) { [["ctown", n], ["cstate", st]].forEach(([id, val]) => { const t = $(id); if (t && val && (!t.value.trim() || t.value === auto[id])) { t.value = val; auto[id] = val; t.closest(".f")?.classList.remove("bad"); } }); }
+function fillTown(n, st) { if (n) n = String(n).replace(/^Atur\b/i, "Attur").replace(/\s*\((?:Salem|Sl)\)\s*$/i, "").replace(/\s+(S\.?O|B\.?O|H\.?O)\.?$/i, "").trim(); [["ctown", n], ["cstate", st]].forEach(([id, val]) => { const t = $(id); if (t && val && (!t.value.trim() || t.value === auto[id])) { t.value = val; auto[id] = val; t.closest(".f")?.classList.remove("bad"); } }); }
 function pinLookup(v) {
   const o = $("pinPlace"); if (!o) return;
   if (v.length < 6) { o.textContent = ""; pinLast = ""; return; }
