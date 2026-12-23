@@ -908,6 +908,12 @@ function showDone(o, payText, mainText) {
     <p style="color:#666;line-height:1.6">Your order of <b>${money(o.total)}</b> is saved. ${esc(mainText)}.<br>${state.user ? " You can see it any time under My Account." : ""} </p><p style="color:var(--wine);font-weight:bold;margin:6px 0 14px">Delivery in 2 to 5 days. It can take longer depending on your place.</p>
     <button class="wide wa" data-act="close">Go to home page</button></div>`;
 }
+function waConfirm(id) {
+  try {
+    const u = auth && auth.currentUser; if (!u) return;
+    u.getIdToken().then(t => fetch(BOT_URL + "/wa", {method: "POST", keepalive: true, headers: {"Content-Type": "application/json"}, body: JSON.stringify({orderId: id, idToken: t})}).catch(() => {})).catch(() => {});
+  } catch (e) {}
+}
 function notifyOrder(o, id, payText) {
   if (Object.values(EMAILJS).some(v => /x{6}/.test(v))) return;
   try {
@@ -950,7 +956,7 @@ async function place() {
     if (!ref) { reset(); return toast("Could not place the order. Please try again."); }
   }
   const finish = () => { store.set("pend", {}); state.cart = {}; store.set("cart", {}); updateBadges(); render(); };
-  if (mode === "cod") { if (!dup) notifyOrder(order, ref.id, "Cash on delivery"); finish(); return showDone(order, "Payment: Cash on delivery", "You will pay on delivery"); }
+  if (mode === "cod") { if (!dup) { notifyOrder(order, ref.id, "Cash on delivery"); waConfirm(ref.id); } finish(); return showDone(order, "Payment: Cash on delivery", "You will pay on delivery"); }
   if (typeof Razorpay === "undefined") { reset(); return toast("Online payment is not available right now. Try cash on delivery."); }
   const rzp = new Razorpay({
     key: RAZORPAY_KEY_ID, amount: total * 100, currency: "INR", name: SHOP_NAME, description: "Order payment",
