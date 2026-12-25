@@ -498,6 +498,32 @@ function card(p) {
       <div class="bottom"><div class="prow"><span class="price">${money(p.price)}</span>${p.mrp > p.price ? `<s>${money(p.mrp)}</s><span class="off">${off}% OFF</span>` : ""}</div>
       <div data-actions="${esc(p.id)}">${actions(p)}</div></div></div></article>`;
 }
+/* ---------- lazy loading: products appear 12 at a time as the customer scrolls ---------- */
+const LAZY = 12;
+let lazyL = [], lazyN = 0, lazyKey = "", lazyIO = null;
+function lazyStart(l, home) {
+  const key = [state.view, state.cat, state.offers, $("filter").value.trim()].join("|");
+  lazyL = l;
+  lazyN = home ? l.length : Math.min(l.length, Math.max(LAZY, key === lazyKey ? lazyN : 0));
+  lazyKey = key;
+  setTimeout(lazyWatch, 0);
+  return l.slice(0, lazyN).map(card).join("");
+}
+function lazyWatch() {
+  let s = document.getElementById("lazyEnd");
+  if (!s) { s = document.createElement("div"); s.id = "lazyEnd"; s.style.cssText = "height:1px;width:100%"; $("grid").insertAdjacentElement("afterend", s); }
+  if (lazyIO) lazyIO.disconnect();
+  if (lazyN >= lazyL.length) { s.hidden = true; return; }
+  s.hidden = false;
+  if (!("IntersectionObserver" in window)) { $("grid").insertAdjacentHTML("beforeend", lazyL.slice(lazyN).map(card).join("")); lazyN = lazyL.length; return; }
+  lazyIO = new IntersectionObserver(es => {
+    if (!es.some(e => e.isIntersecting) || lazyN >= lazyL.length) return;
+    $("grid").insertAdjacentHTML("beforeend", lazyL.slice(lazyN, lazyN + LAZY).map(card).join(""));
+    lazyN = Math.min(lazyL.length, lazyN + LAZY);
+    lazyWatch();
+  }, {rootMargin: "400px 0px"});
+  lazyIO.observe(s);
+}
 function render() {
   if (!state.loaded) return;
   let l = visible();
@@ -510,7 +536,7 @@ function render() {
   $("vall").hidden = !(home && full > 8);
   $("result").innerHTML = state.offers ? `${l.length} products · <span class="fnote"><button data-act="home">Clear</button></span>` : `${l.length} product${l.length === 1 ? "" : "s"}`;
   renderRecent();
-  $("grid").innerHTML = l.length ? l.map(card).join("") : `<div class="msgbox"><h3>${state.products.length ? "No matching products" : "Products are coming soon"}</h3><p>${state.products.length ? "Try a different word or category." : "Owner: add products from admin.html."}</p></div>`;
+  $("grid").innerHTML = l.length ? lazyStart(l, home) : `<div class="msgbox"><h3>${state.products.length ? "No matching products" : "Products are coming soon"}</h3><p>${state.products.length ? "Try a different word or category." : "Owner: add products from admin.html."}</p></div>`;
 }
 const msg = (h, t) => { $("grid").innerHTML = `<div class="msgbox"><h3>${h}</h3><p>${t}</p></div>`; };
 function skeleton() { $("grid").innerHTML = Array.from({length: 8}, () => `<div class="product sk"><div class="pic"></div><i></i><i></i></div>`).join(""); }
