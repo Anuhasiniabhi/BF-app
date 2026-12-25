@@ -352,7 +352,7 @@ body.v-cat #catStrip,body.v-cats #catStrip{display:none}
 const ORDERS_OPEN = false;
 if (!ORDERS_OPEN) { document.body.classList.add("viewonly"); const vb = document.getElementById("vbanner"); if (vb) vb.hidden = false; }
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {initializeFirestore, collection, onSnapshot, addDoc, updateDoc, setDoc, deleteDoc, doc, serverTimestamp, query, where, getDocs, getDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {initializeFirestore, collection, onSnapshot, addDoc, updateDoc, setDoc, deleteDoc, doc, serverTimestamp, query, where, getDocs, getDoc, increment} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import {getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 /* ===== EDIT THIS SECTION ===== */
@@ -589,6 +589,7 @@ if (location.hash.startsWith("#/")) history.replaceState(null, "", location.hash
 function openPd(id, fromRoute) {
   if (!find(id)) { if (fromRoute) nav("/"); return; }
   { const r = [id, ...store.get("recent", []).filter(x => x !== id)].slice(0, 8); store.set("recent", r); }
+  trackView(id);
   state.pd = id; state.rate = myReview(id)?.rating || 0; state.rphoto = "";
   $("pdv").hidden = false; document.body.classList.add("lock", "pdo"); $("pdv").scrollTop = 0;
   if (!fromRoute) { state.pdPushed = true; state.pdDepth = (state.pdDepth || 0) + 1; history.pushState(null, "", "/p/" + encodeURIComponent(id)); }
@@ -862,6 +863,31 @@ const db = (() => { try { return initializeFirestore(initializeApp(firebaseConfi
 const auth = (() => { try { return db ? getAuth(db.app) : null; } catch (e) { return null; } })();
 const firstName = () => (state.user?.displayName || state.user?.email || "Account").split(/[ @]/)[0];
 function updateAcct() { $("acctBtn").textContent = state.user ? firstName() : "Login"; }
+/* ---------- visitor counts + product interest (anonymous counts; personal interest only if the customer agreed) ---------- */
+const ADMIN_EMAIL = "sribhagavanimitation@gmail.com";
+const istDay = () => new Date(Date.now() + 19800000).toISOString().slice(0, 10);
+try { if (/[?&]nocount=1/.test(location.search)) { store.set("noCount", true); history.replaceState(null, "", location.pathname + location.hash); } } catch (e) {}
+const skipCount = () => store.get("noCount", false) || state.user?.email === ADMIN_EMAIL;
+function vid() { let v = store.get("vid", ""); if (!v) { v = Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, "0")).join(""); store.set("vid", v); } return v; }
+function trackVisit() {
+  if (skipCount() || !db) return;
+  try { if (sessionStorage.getItem("vcnt")) return; sessionStorage.setItem("vcnt", "1"); } catch (e) {}
+  const day = istDay(), first = !store.get("vid", ""), newToday = store.get("vday", "") !== day;
+  vid(); store.set("vday", day);
+  setDoc(doc(db, "vstats", day), {visits: increment(1), uniq: increment(newToday ? 1 : 0)}, {merge: true}).catch(() => {});
+  setDoc(doc(db, "vstats", "all"), {visits: increment(1), uniq: increment(first ? 1 : 0)}, {merge: true}).catch(() => {});
+}
+const lastView = {};
+function trackView(id) {
+  if (skipCount() || !db) return;
+  const now = Date.now(); if (now - (lastView[id] || 0) < 30000) return; lastView[id] = now;
+  const day = istDay(), seen = store.get("pvd", {}), fresh = seen[id] !== day;
+  seen[id] = day; const keys = Object.keys(seen); if (keys.length > 300) keys.filter(k => seen[k] !== day).forEach(k => delete seen[k]); store.set("pvd", seen);
+  setDoc(doc(db, "pstats", id + "_" + day), {pid: id, day, views: increment(1), uniq: increment(fresh ? 1 : 0)}, {merge: true}).catch(() => {});
+  setDoc(doc(db, "ptotal", id), {views: increment(1), uniq: increment(fresh ? 1 : 0)}, {merge: true}).catch(() => {});
+  if (state.user && state.consent && state.consent.trackOk) setDoc(doc(db, "interest", state.user.uid + "_" + id), {uid: state.user.uid, pid: id, views: increment(1), lastAt: serverTimestamp()}, {merge: true}).catch(() => {});
+}
+setTimeout(trackVisit, 2500);
 /* ---------- privacy choices (consent) ---------- */
 state.consent = null; let consentShown = false;
 const privForm = c => `<label class="pchk"><input type="checkbox" id="pcTrack"${c.trackOk ? " checked" : ""}> <span>Remember which products I view, so the shop can suggest things I may like.</span></label>
