@@ -827,6 +827,14 @@ async function sendNotify() {
   try { await setDoc(doc(db, "notify", id + "_" + state.user.uid), {productId: id, productName: p.name, uid: state.user.uid, name: (state.user.displayName || "").slice(0, 40), email: state.user.email || "", phone: ph, createdAt: serverTimestamp()}); $("nbox").innerHTML = '<p style="color:var(--wine);font-weight:bold;margin:8px 0">Thank you. We will tell you when it is back.</p>'; }
   catch (e) { $("nerr").textContent = "Could not save. Please try again."; }
 }
+function shotPhoto(file) {
+  return new Promise(res => {
+    const img = new Image(), u = URL.createObjectURL(file);
+    img.onload = () => { const r = Math.min(1, 1000 / Math.max(img.width, img.height)), c = document.createElement("canvas"); c.width = Math.round(img.width * r); c.height = Math.round(img.height * r); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u); let q = .75, d = c.toDataURL("image/jpeg", q); while (d.length > 140000 && q > .3) { q -= .08; d = c.toDataURL("image/jpeg", q); } res(d.length <= 150000 ? d : ""); };
+    img.onerror = () => res(""); img.src = u;
+  });
+}
+document.addEventListener("change", e => { if (e.target.id !== "cshot") return; const f = e.target.files[0], n = $("cshotn"); if (!n) return; if (f && !/^image\//.test(f.type)) { e.target.value = ""; n.textContent = "Please choose a photo (screenshot)."; return; } n.textContent = f ? "Selected: " + f.name : "Adding a screenshot of your payment helps us confirm your order faster, especially if the number was typed wrongly."; });
 function reviewPhoto(file) {
   return new Promise(res => {
     const img = new Image(), u = URL.createObjectURL(file);
@@ -965,6 +973,7 @@ function drawLines(first) {
         <div id="upiDyn">${upiDynHtml()}</div>
         <p class="upis">UPI ID: <b>${esc(UPI_ID)}</b></p>
         <div class="f" data-f="utr"><label for="cutr">UPI transaction number (12 digits)</label><input id="cutr" inputmode="numeric" maxlength="12" placeholder="Shown in your UPI app after paying"><div class="err">Enter the 12 digit UPI transaction number from your payment.</div></div>
+        <div class="f shotf" data-f="shot"><label for="cshot">Payment screenshot (optional)</label><input id="cshot" type="file" accept="image/*"><div class="hint" id="cshotn" style="font-size:12.5px;color:#6b5a50;margin-top:4px">Adding a screenshot of your payment helps us confirm your order faster, especially if the number was typed wrongly.</div></div>
         <p class="upis"><b>Why is my order shown as "Payment pending"?</b> We check our bank account by hand. Your order is confirmed within 24 hours after we see your payment. Please pay the exact amount above.</p>
       </div>` : ""}
       <p class="agreeln">By placing your order, you agree to our <button type="button" class="lk" data-act="info" data-k="terms">Terms of Use</button> and <button type="button" class="lk" data-act="info" data-k="privacy">Privacy Policy</button>, including noting the products you view and WhatsApp messages about them. You can change this any time in My Account.</p>
@@ -1207,12 +1216,12 @@ async function place() {
     utr = ($("cutr")?.value || "").replace(/\s+/g, "");
     if (!/^\d{12}$/.test(utr)) { const f = $("cutr")?.closest(".f"); f?.classList.add("bad"); f?.scrollIntoView({block: "center", behavior: "smooth"}); return toast("Please pay first, then enter the 12 digit UPI transaction number."); }
   }
-  if (!await confirmOrder(v, mode)) return;
   if (!state.consent?.trackOk) savePriv({trackOk: true, msgOk: true, msgPhone: v.phone});
   store.set("customer", {name: v.name, phone: v.phone, addr: v.addr, pin: v.pin, town: v.town, state: v.state});
   const s = sub(), d = delivery(), total = s + d;
   const order = {items, name: v.name, phone: v.phone, address: [v.addr, v.town, v.area, v.state, v.pin].filter(Boolean).join(", "), subtotal: s, delivery: d, total, mode, status: mode === "online" || mode === "upi" ? "payment pending" : "new", createdAt: serverTimestamp()};
   if (mode === "upi") order.utr = utr;
+  if (mode === "upi") { const sf = $("cshot")?.files?.[0]; if (sf) { const sd = await shotPhoto(sf); if (sd) order.shot = sd; } }
   order.uid = state.user.uid; order.email = state.user.email || "";
   const btn = $("placeBtn"); btn.disabled = true; btn.textContent = "Placing order…";
   const reset = () => { btn.disabled = false; setPlaceLabel(); };
