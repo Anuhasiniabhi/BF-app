@@ -450,6 +450,8 @@ function renderStrip() {
     el.innerHTML = half + half; el.style.animationDuration = Math.max(20, Math.round(u * n / 45)) + "s";
   });
 }
+/* show the last known categories straight away on reload, then refresh from the database */
+try { const cc = store.get("catsCache", null); if (Array.isArray(cc) && cc.length && !state.categories.length) { state.categories = cc; renderCats(); } } catch (e) {}
 addEventListener("resize", () => { if (state.categories.length) { renderStrip(); const el = $("cats"); if (el) el.style.setProperty("--cc", catCols()); } });
 function catCols() { return innerWidth <= 700 ? 3 : 4; }
 function renderCats() {
@@ -1244,7 +1246,7 @@ if (!db || Object.values(firebaseConfig).some(v => String(v).includes("PASTE_HER
 } else {
   setTimeout(() => { if (!state.loaded) msg("Cannot reach the product database", "Check that Firestore Database is created and the rules are published, then refresh."); }, 8000);
   const byOrder = (a, b) => (a.order ?? 999) - (b.order ?? 999) || (a.createdAt?.seconds || 0) - (b.createdAt?.seconds || 0);
-  onSnapshot(collection(db, "categories"), s => { state.categories = s.docs.map(d => ({id: d.id, ...d.data()})).sort(byOrder); state.catsLoaded = true; renderCats(); renderBanners(); render(); }, () => { state.catsLoaded = true; renderCats(); });
+  onSnapshot(collection(db, "categories"), s => { state.categories = s.docs.map(d => ({id: d.id, ...d.data()})).sort(byOrder); try { let j = JSON.stringify(state.categories); if (j.length > 350000) j = JSON.stringify(state.categories.map(c => ({...c, image: String(c.image || "").startsWith("data:") ? "" : c.image}))); if (j.length < 350000) store.set("catsCache", JSON.parse(j)); } catch (e) {} state.catsLoaded = true; renderCats(); renderBanners(); render(); }, () => { state.catsLoaded = true; renderCats(); });
   onSnapshot(collection(db, "reviews"), s => { state.reviews = s.docs.map(d => ({id: d.id, ...d.data()})); if (state.loaded) render(); drawPdReviews(); }, () => {});
   onSnapshot(collection(db, "banners"), s => { state.banners = s.docs.map(d => ({id: d.id, ...d.data()})).filter(b => b.image).sort(byOrder); renderBanners(); }, () => {});
   onSnapshot(collection(db, "products"), snap => {
