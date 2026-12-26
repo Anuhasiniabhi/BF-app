@@ -42,7 +42,7 @@ const urls = [SITE + "/", SITE + "/all", SITE + "/categories", SITE + "/offers"]
 for (const c of cats) {
   if (!c.name) continue; const cl = c.label || c.name;
   const path = "/c/" + encodeURIComponent(c.name);
-  fs.writeFileSync("c/" + clean(c.name) + ".html", page({ title: `${cl} - Buy Online | ${NAME}`, desc: `Shop ${cl} online at ${NAME}, Attur, Tamil Nadu. Affordable prices, cash on delivery, free delivery on orders of Rs 2,000 and above.`, path, h1: cl }));
+  fs.writeFileSync("c/" + clean(c.name) + ".html", page({ title: `${cl} - Buy Online | ${NAME}`, desc: `Shop ${cl} online at ${NAME}, Attur, Tamil Nadu. Affordable prices, pay by UPI, free delivery on orders of Rs 2,000 and above.`, path, h1: cl }));
   urls.push(SITE + path);
 }
 for (const p of products) {
@@ -50,7 +50,7 @@ for (const p of products) {
   const path = "/p/" + p.id, cl = catLabel(p.cat), img = p.image && !String(p.image).startsWith("data:") ? p.image : "";
   const out = p.stock === false || Number(p.qty) === 0;
   const ld = { "@context": "https://schema.org", "@type": "Product", name: p.name, description: clip(p.desc || p.name, 300), image: img ? [img] : undefined, category: cl || undefined, brand: { "@type": "Brand", name: NAME }, offers: { "@type": "Offer", url: SITE + path, priceCurrency: "INR", price: String(p.price), availability: out ? "https://schema.org/OutOfStock" : "https://schema.org/InStock", seller: { "@type": "Organization", name: NAME } } };
-  fs.writeFileSync("p/" + p.id + ".html", page({ title: clip(p.name, 55) + (cl ? " | " + cl : "") + " | " + NAME, desc: clip((p.desc ? p.desc + " " : "") + `Buy ${p.name} online from ${NAME}, Attur. Rs ${p.price}. Cash on delivery available.`, 158), path, image: img, ld, h1: p.name }));
+  fs.writeFileSync("p/" + p.id + ".html", page({ title: clip(p.name, 55) + (cl ? " | " + cl : "") + " | " + NAME, desc: clip((p.desc ? p.desc + " " : "") + `Buy ${p.name} online from ${NAME}, Attur. Rs ${p.price}.`, 158), path, image: img, ld, h1: p.name }));
   urls.push(SITE + path);
 }
 const today = new Date().toISOString().slice(0, 10);
