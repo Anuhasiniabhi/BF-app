@@ -288,9 +288,10 @@ body.v-cat #catStrip,body.v-cats #catStrip{display:none}
 @media(min-width:851px){.search{flex:0 1 440px;margin:0 auto;transition:flex-basis .26s ease-out}.search:focus-within{flex-basis:600px}.search:focus-within input{border-color:var(--gold);box-shadow:0 0 0 3px rgba(184,138,68,.25)}}
 .subcats.pg{position:relative}.subcats.pg .sc{position:relative;z-index:1}.subcats.pg .sc.on{background:transparent!important;border-color:#e9c98f!important;box-shadow:none!important}.sc-pill{position:absolute;top:2px;height:calc(100% - 14px);background:#fff3d6;box-shadow:0 0 0 3px #e9c98f88;border-radius:99px;z-index:0;pointer-events:none;transition:transform .26s ease-out,width .26s ease-out}
 @media(prefers-reduced-motion:reduce){.sc-pill,.search{transition:none!important}}
-.upibox{border:1px dashed var(--gold);border-radius:10px;padding:12px;margin:8px 0;background:#fffaf0}.upibox[hidden]{display:none}.upih{margin:0 0 10px}.upis{font-size:13px;color:#555;line-height:1.5;margin:8px 0}.upiqr{display:block;margin:6px auto;max-width:70%;height:auto;border-radius:10px}a.upiapp{display:block;text-align:center;text-decoration:none;box-sizing:border-box}
+.upibox{border:1px dashed var(--gold);border-radius:10px;padding:12px;margin:8px 0;background:#fffaf0}.upibox[hidden]{display:none}.upih{margin:0 0 10px}.upis{font-size:13px;color:#555;line-height:1.5;margin:8px 0}.upiqr{display:block;margin:6px auto;max-width:70%;height:auto;border-radius:10px}a.upiapp{display:none;text-align:center;text-decoration:none;box-sizing:border-box}@media(hover:none) and (pointer:coarse){a.upiapp{display:block}}
 #mainnav{position:relative}#mainnav a:first-of-type{margin-left:auto}#mainnav a:last-of-type{margin-right:auto}#mainnav a{position:relative;z-index:1}.nav-pill{position:absolute;left:0;border-radius:99px;background:rgba(233,201,143,.16);border:1px solid rgba(233,201,143,.55);z-index:0;pointer-events:none;transition:transform .26s ease-out,width .26s ease-out,top .26s ease-out,height .26s ease-out;margin:0}
 @media(prefers-reduced-motion:reduce){.nav-pill{transition:none!important}}
+#form{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}#form>*{grid-column:1/-1}#form>.f[data-f=phone],#form>.f[data-f=pin],#form>.f[data-f=town],#form>.f[data-f=state]{grid-column:auto;min-width:0}#form .f{margin:6px 0}#form .f label{margin-bottom:3px;font-size:12px}#form .f input,#form .f textarea{padding:9px 11px}#form h3{margin:10px 0 2px;font-size:16px}#form .pay{padding:9px 10px;margin:5px 0}#form .pay small{display:block}#form .upibox{padding:9px;margin:5px 0}#form .upiqr{max-width:150px;margin:4px auto}#form .upis{font-size:12px;margin:5px 0}#form .upih{margin:0 0 6px}#form .muted{margin:6px 0 0!important}#form #pinPlace{font-size:12px}
 </style>
 <script async src="https://checkout.razorpay.com/v1/checkout.js"></script>
 </head><body>
@@ -331,19 +332,40 @@ body.v-cat #catStrip,body.v-cats #catStrip{display:none}
 <li>Delivery charge is <span id="pDel"></span>. Delivery is <b>free</b> on orders of <span id="pFree"></span> and above.</li>
 <li>When your parcel is shipped, we will give you the courier name and tracking number in My Orders and on WhatsApp.</li>
 <li>Please give a full and correct address and a working phone number so the courier can reach you.</li></ul></div><div data-k="privacy" data-t="Privacy Policy">
-<ul><li>When you order, we collect your name, phone number, address and email (from your Google login). We use them only to deliver your order and to tell you about it.</li>
-<li>We do not sell or share your details with anyone, except the courier who delivers your parcel and the payment service that processes your payment.</li>
-<li>Your login is handled by Google. We never see your Google password.</li>
-<li>We count visits to the shop anonymously (no name, phone or email) to see which products are popular. <button class="lk" data-act="stopcount">Stop counting my visits on this device</button></li>
-<li>If you log in and tick the box, we remember which products you view. If you also tick the WhatsApp box, we may message you about those products on the number you give. This is optional. You can change it or withdraw it any time in My Account, and you can delete your viewing history there.</li>
-<li>Only the shop owner can see this information. We do not sell it or share it.</li>
-<li>To ask us to delete your details, message us on WhatsApp +91 94891 90666.</li></ul></div><div data-k="terms" data-t="Terms of Use">
-<ul><li>Prices and stock can change without notice. Colours may look slightly different on your screen.</li>
-<li>An order is confirmed only after we accept it. If an item is not available, we will tell you and refund any amount you have paid.</li>
-<li>Please give correct details. We are not responsible for delays caused by a wrong address or phone number.</li>
-<li>We count visits anonymously to improve the shop. You can stop this in the Privacy policy.</li>
-<li>If you agree, we note the products you view and may message you on WhatsApp about them. You can change this any time in My Account.</li>
-<li>These terms are governed by the laws of India. Our shop is in Attur, Tamil Nadu.</li></ul></div></div>
+<p><b>Who we are.</b> Bhagavan Imitation and Gifts (Sri Bhagavan Imitation and Gifts), Attur, Salem district, Tamil Nadu. WhatsApp +91 94891 90666.</p>
+<p><b>What we collect</b></p>
+<ul><li><b>Login:</b> your name and email from your Google login. We never see your Google password.</li>
+<li><b>Orders:</b> your name, mobile number, delivery address, the items you order, and the UPI transaction number you enter.</li>
+<li><b>Visits:</b> anonymous counts of visits and product views, using a random ID kept on your device. This has no name, phone number or email. <button class="lk" data-act="stopcount">Stop counting my visits on this device</button></li>
+<li><b>Only if you agree:</b> the products you view while logged in, and your WhatsApp number.</li></ul>
+<p><b>Why we use it</b></p>
+<ul><li>To deliver your order, check your payment and contact you about it.</li>
+<li>To see which products are popular and improve the shop.</li>
+<li>If you agree, to suggest products you may like and to message you on WhatsApp about products you looked at.</li></ul>
+<p><b>Who can see it</b></p>
+<ul><li>Only the shop owner can see customer information in our system.</li>
+<li>The courier gets your name, phone number and address to deliver your parcel.</li>
+<li>Google (login and secure storage on Firebase) and WhatsApp (messages) process data for us. We do not sell your details or share them for advertising.</li></ul>
+<p><b>Your choices</b></p>
+<ul><li>You can change or withdraw your agreement any time in My Account, under Privacy choices, and delete your viewing history there.</li>
+<li>You can stop anonymous visit counting on your device with the button above.</li>
+<li>To see or delete your details, message us on WhatsApp +91 94891 90666.</li></ul>
+<p><b>How long we keep it.</b> We keep order records as long as needed for delivery, payment checks and damage claims. Viewing history is kept until you delete it or withdraw.</p>
+<p><b>Security.</b> Your data is stored on Google Firebase and protected so that only you and the owner can read your personal details. No online system is completely risk free, so please keep your Google account safe.</p>
+<p><b>Changes.</b> We may update this policy. The latest version is always on this page.</p></div>
+<div data-k="terms" data-t="Terms of Use">
+<p><b>1. Using the shop.</b> By using this website and placing an order you agree to these terms and to our Privacy Policy. You must log in with Google to order.</p>
+<p><b>2. Prices and stock.</b> Prices and stock can change without notice. Colours may look slightly different on your screen. We may cancel an order if a price was shown wrongly, and we will refund anything you paid.</p>
+<p><b>3. Orders and payment.</b></p>
+<ul><li>We accept payment by UPI only. Pay the exact total shown, then enter the 12 digit UPI transaction number in the order form.</li>
+<li>After you place an order it shows as <b>Payment pending</b>. We check our bank account by hand and confirm your order within 24 hours.</li>
+<li>If we cannot find your payment, or the transaction number is wrong, we may cancel the order and contact you.</li>
+<li>If an item is not available, we will tell you and refund any amount you have paid.</li></ul>
+<p><b>4. Delivery.</b> Delivery charge is Rs 100, and free on orders of Rs 2,000 and above. Delivery usually takes 2 to 5 days and can take longer depending on your place. Please give a correct address and a working phone number. We are not responsible for delays caused by wrong details.</p>
+<p><b>5. Returns.</b> We accept returns only for items that reach you damaged, as explained in our Returns and Damage Policy.</p>
+<p><b>6. Reviews.</b> Reviews must be honest and respectful. We may remove reviews that are abusive or not related to the product.</p>
+<p><b>7. Visit counting and your choices.</b> We count visits anonymously to improve the shop. If you agree, we note the products you view and may message you on WhatsApp about them. You can change this any time in My Account.</p>
+<p><b>8. Governing law.</b> These terms are governed by the laws of India. Our shop is in Attur, Tamil Nadu.</p></div></div>
 <div class="infov" id="infov" hidden data-act="infobg"><div class="infobox" role="dialog" aria-modal="true" aria-labelledby="infoT"><div class="infotop"><h2 id="infoT"></h2><button data-act="infoclose" aria-label="Close">✕</button></div><div class="ab" id="infoBody"></div></div></div>
 
 <footer id="footer"><div><img class="flogo" data-act="home" src="" data-logo alt="Bhagavan Imitation and Gifts logo" width="84" height="84"><h2 style="font:26px Georgia">Bhagavan Imitation and Gifts</h2><p>புதுசா வாங்க பகவானுக்கு வாங்க<span style="display:block;height:14px"></span>Jewellery, accessories, beauty essentials and gifts for every occasion.</p></div><div><b>Quick Links</b><button class="fl" data-act="home">Home</button><button class="fl" data-act="shop">Shop</button><button class="fl" data-act="goto" data-to="categories">Categories</button><button class="fl" data-act="account">My Orders</button><button class="fl" data-act="info" data-k="about">About Us</button><button class="fl" data-act="info" data-k="help">Help</button></div><div><b>Policies</b><button class="fl" data-act="info" data-k="returns">Returns and Damage Policy</button><button class="fl" data-act="info" data-k="shipping">Shipping and Delivery Policy</button><button class="fl" data-act="info" data-k="privacy">Privacy Policy</button><button class="fl" data-act="info" data-k="terms">Terms of Use</button></div><div><b>Categories</b><div id="footCats"></div></div><div><b>Contact Us</b><a id="callFoot" href="#"></a><a id="waFoot" href="#" target="_blank" rel="noopener">Chat on WhatsApp</a><a id="mailFoot" href="#" hidden></a><p id="footPlace"></p></div></footer><div class="copy" id="legal"></div>
@@ -369,7 +391,7 @@ const SHOP_NAME  = "Bhagavan Imitation and Gifts";
 const SHOP_PLACE = "Attur, Tamil Nadu";
 const ABOUT_TEXT = "Bhagavan Imitation and Gifts is a family-run shop in Attur, Salem district, Tamil Nadu, now in its 3rd generation in business. We bring you jewellery, accessories and gifts chosen with care, because every piece carries a feeling. Now you can shop from us online and we will deliver to your door. A store of feelings and emotions.";
 const WHATSAPP   = "919489190666";                 // WhatsApp number with 91, no + or spaces
-const TAINFO = {"about": "<p>பகவான் இமிடேஷன் அண்ட் கிஃப்ட்ஸ் சேலம் மாவட்டம், ஆத்தூரில் உள்ள குடும்பக் கடை. தொழிலில் இது 3-வது தலைமுறை. நகைகள், அணிகலன்கள், பரிசுப் பொருட்களை அன்போடு தேர்ந்தெடுத்து உங்களுக்குத் தருகிறோம். இனி ஆன்லைனிலும் வாங்கலாம், உங்கள் வீடு தேடி வரும்.</p>", "help": "<p><b>எப்படி ஆர்டர் செய்வது?</b><br>1. பொருளைத் தொட்டு Add to Cart அழுத்தவும்.<br>2. View Cart, பிறகு Checkout அழுத்தி கூகுள் கணக்கில் உள்நுழையவும்.<br>3. பெயர், மொபைல் எண், முழு முகவரி கொடுத்து ஆர்டரை உறுதி செய்யவும்.</p><p><b>டெலிவரி எத்தனை நாட்கள்?</b><br>1 முதல் 2 நாட்களில் அனுப்புவோம். பிறகு ஊரைப் பொறுத்து 2 முதல் 5 நாட்களில் வந்து சேரும்.</p><p><b>ஆர்டர் எங்கே என்று எப்படி அறிவது?</b><br>உள்நுழைந்து My Orders பார்க்கவும்.</p><p><b>தொடர்புக்கு</b><br>WhatsApp +91 94891 90666, அழைப்பு +91 86104 61607 (காலை 9 முதல் மாலை 5 வரை).</p>", "returns": "<ul><li>பொருள் <b>சேதமாக வந்தால் மட்டுமே</b> திருப்பி ஏற்போம். மனம் மாறியதால் அல்லது நிறம் பிடிக்காததால் திருப்பி ஏற்க முடியாது.</li><li>பார்சல் கிடைத்த <b>1 நாளுக்குள்</b> தெரிவிக்கவும்.</li><li>பார்சலைப் பெற்றதிலிருந்து நிறுத்தாமல், எடிட் செய்யாமல் <b>ஒரே வீடியோ</b> எடுக்கவும். சீல் செய்த பார்சலைக் காட்டி, பிறகு திறந்து, உள்ளே உள்ள பொருளைக் காட்டவும்.</li><li>வீடியோவை ஆர்டர் எண், பெயருடன் WhatsApp +91 94891 90666 க்கு அனுப்பவும்.</li><li>வீடியோ இல்லாமல் அல்லது 1 நாளுக்குப் பிறகு வந்த புகார்கள் ஏற்கப்படாமல் போகலாம்.</li><li>சேதம் உறுதியானால் பொருளை இலவசமாக மாற்றித் தருவோம். அது இல்லையெனில் பணத்தைத் திருப்பித் தருவோம்.</li></ul>", "shipping": "<ul><li>இந்தியா முழுவதும் டெலிவரி செய்கிறோம்.</li><li>ஆர்டர் கிடைத்து 1 முதல் 2 நாட்களில் அனுப்புவோம்.</li><li>டெலிவரி 2 முதல் 5 நாட்கள், ஊரைப் பொறுத்தது.</li><li>ஷிப்பிங் கட்டணம் ₹100. ₹2,000 மற்றும் அதற்கு மேல் ஆர்டருக்கு இலவசம்.</li><li>பார்சல் அனுப்பியதும் கூரியர் பெயர், டிராக்கிங் எண் My Orders-இல் தெரியும்.</li><li>முழுமையான, சரியான முகவரியும் செயலில் உள்ள மொபைல் எண்ணும் கொடுக்கவும்.</li></ul>", "privacy": "<ul><li>ஆர்டரின் போது உங்கள் பெயர், மொபைல் எண், முகவரி, மின்னஞ்சல் ஆகியவற்றைப் பெறுகிறோம். ஆர்டரை டெலிவரி செய்யவும் தெரிவிக்கவும் மட்டுமே பயன்படுத்துவோம்.</li><li>உங்கள் விவரங்களை விற்கவோ பகிரவோ மாட்டோம்; பார்சல் கொண்டு செல்லும் கூரியர், பணம் செலுத்தும் சேவை மட்டும் விதிவிலக்கு.</li><li>உள்நுழைவை கூகுள் கையாளுகிறது. உங்கள் கூகுள் கடவுச்சொல்லை நாங்கள் பார்ப்பதில்லை.</li><li>விவரங்களை நீக்க WhatsApp +91 94891 90666 க்கு செய்தி அனுப்பவும்.</li></ul>", "terms": "<ul><li>விலையும் இருப்பும் முன்னறிவிப்பின்றி மாறலாம். திரையில் நிறம் சற்று வேறுபடலாம்.</li><li>நாங்கள் ஏற்ற பிறகே ஆர்டர் உறுதியாகும். பொருள் இல்லையெனில் தெரிவித்து, செலுத்திய தொகையைத் திருப்பித் தருவோம்.</li><li>சரியான விவரங்களைக் கொடுக்கவும். தவறான முகவரி/எண்ணால் ஏற்படும் தாமதத்துக்கு நாங்கள் பொறுப்பல்ல.</li><li>இந்த விதிமுறைகள் இந்திய சட்டங்களுக்கு உட்பட்டவை. கடை ஆத்தூர், தமிழ்நாடு.</li></ul>"};
+const TAINFO = {"about": "<p>பகவான் இமிடேஷன் அண்ட் கிஃப்ட்ஸ் சேலம் மாவட்டம், ஆத்தூரில் உள்ள குடும்பக் கடை. தொழிலில் இது 3-வது தலைமுறை. நகைகள், அணிகலன்கள், பரிசுப் பொருட்களை அன்போடு தேர்ந்தெடுத்து உங்களுக்குத் தருகிறோம். இனி ஆன்லைனிலும் வாங்கலாம், உங்கள் வீடு தேடி வரும்.</p>", "help": "<p><b>எப்படி ஆர்டர் செய்வது?</b><br>1. பொருளைத் தொட்டு Add to Cart அழுத்தவும்.<br>2. View Cart, பிறகு Checkout அழுத்தி கூகுள் கணக்கில் உள்நுழையவும்.<br>3. பெயர், மொபைல் எண், முழு முகவரி கொடுத்து ஆர்டரை உறுதி செய்யவும்.</p><p><b>டெலிவரி எத்தனை நாட்கள்?</b><br>1 முதல் 2 நாட்களில் அனுப்புவோம். பிறகு ஊரைப் பொறுத்து 2 முதல் 5 நாட்களில் வந்து சேரும்.</p><p><b>ஆர்டர் எங்கே என்று எப்படி அறிவது?</b><br>உள்நுழைந்து My Orders பார்க்கவும்.</p><p><b>தொடர்புக்கு</b><br>WhatsApp +91 94891 90666, அழைப்பு +91 86104 61607 (காலை 9 முதல் மாலை 5 வரை).</p>", "returns": "<ul><li>பொருள் <b>சேதமாக வந்தால் மட்டுமே</b> திருப்பி ஏற்போம். மனம் மாறியதால் அல்லது நிறம் பிடிக்காததால் திருப்பி ஏற்க முடியாது.</li><li>பார்சல் கிடைத்த <b>1 நாளுக்குள்</b> தெரிவிக்கவும்.</li><li>பார்சலைப் பெற்றதிலிருந்து நிறுத்தாமல், எடிட் செய்யாமல் <b>ஒரே வீடியோ</b> எடுக்கவும். சீல் செய்த பார்சலைக் காட்டி, பிறகு திறந்து, உள்ளே உள்ள பொருளைக் காட்டவும்.</li><li>வீடியோவை ஆர்டர் எண், பெயருடன் WhatsApp +91 94891 90666 க்கு அனுப்பவும்.</li><li>வீடியோ இல்லாமல் அல்லது 1 நாளுக்குப் பிறகு வந்த புகார்கள் ஏற்கப்படாமல் போகலாம்.</li><li>சேதம் உறுதியானால் பொருளை இலவசமாக மாற்றித் தருவோம். அது இல்லையெனில் பணத்தைத் திருப்பித் தருவோம்.</li></ul>", "shipping": "<ul><li>இந்தியா முழுவதும் டெலிவரி செய்கிறோம்.</li><li>ஆர்டர் கிடைத்து 1 முதல் 2 நாட்களில் அனுப்புவோம்.</li><li>டெலிவரி 2 முதல் 5 நாட்கள், ஊரைப் பொறுத்தது.</li><li>ஷிப்பிங் கட்டணம் ₹100. ₹2,000 மற்றும் அதற்கு மேல் ஆர்டருக்கு இலவசம்.</li><li>பார்சல் அனுப்பியதும் கூரியர் பெயர், டிராக்கிங் எண் My Orders-இல் தெரியும்.</li><li>முழுமையான, சரியான முகவரியும் செயலில் உள்ள மொபைல் எண்ணும் கொடுக்கவும்.</li></ul>", "privacy": "<p><b>நாங்கள் யார்.</b> பகவான் இமிடேஷன் அண்ட் கிஃப்ட்ஸ், ஆத்தூர், சேலம் மாவட்டம், தமிழ்நாடு. வாட்ஸ்அப் +91 94891 90666.</p><p><b>நாங்கள் பெறும் தகவல்</b></p><ul><li><b>உள்நுழைவு:</b> கூகுள் உள்நுழைவிலிருந்து உங்கள் பெயர், மின்னஞ்சல். உங்கள் கூகுள் கடவுச்சொல்லை நாங்கள் பார்ப்பதில்லை.</li><li><b>ஆர்டர்:</b> பெயர், மொபைல் எண், முகவரி, ஆர்டர் செய்த பொருட்கள், நீங்கள் கொடுக்கும் UPI பரிவர்த்தனை எண்.</li><li><b>வருகைகள்:</b> பெயர், தொலைபேசி, மின்னஞ்சல் இல்லாத பெயர் குறிப்பிடாத வருகை எண்ணிக்கை மட்டும்.</li><li><b>நீங்கள் ஒப்புக்கொண்டால் மட்டும்:</b> உள்நுழைந்த பிறகு நீங்கள் பார்க்கும் பொருட்கள், உங்கள் வாட்ஸ்அப் எண்.</li></ul><p><b>ஏன் பயன்படுத்துகிறோம்</b></p><ul><li>ஆர்டரை டெலிவரி செய்ய, பணத்தைச் சரிபார்க்க, உங்களுடன் தொடர்புகொள்ள.</li><li>எந்தப் பொருள்கள் பிரபலம் என அறிந்து கடையை மேம்படுத்த.</li><li>நீங்கள் ஒப்புக்கொண்டால், பிடிக்கக்கூடிய பொருட்களைப் பரிந்துரைக்கவும், பார்த்த பொருட்கள் பற்றி வாட்ஸ்அப்பில் தெரிவிக்கவும்.</li></ul><p><b>யார் பார்க்க முடியும்</b></p><ul><li>கடை உரிமையாளர் மட்டுமே வாடிக்கையாளர் தகவலைப் பார்க்க முடியும்.</li><li>பார்சலை டெலிவரி செய்ய கூரியருக்கு உங்கள் பெயர், எண், முகவரி தரப்படும்.</li><li>கூகுள் (உள்நுழைவு, பாதுகாப்பான சேமிப்பு), வாட்ஸ்அப் (செய்திகள்) எங்களுக்காக தகவலைக் கையாளும். உங்கள் விவரங்களை விற்கவோ விளம்பரத்துக்குப் பகிரவோ மாட்டோம்.</li></ul><p><b>உங்கள் விருப்பங்கள்</b></p><ul><li>எனது கணக்கு > தனியுரிமை தேர்வுகளில் உங்கள் ஒப்புதலை எப்போது வேண்டுமானாலும் மாற்றலாம்; பார்த்த பொருட்களின் வரலாற்றை நீக்கலாம்.</li><li>விவரங்களைப் பார்க்க அல்லது நீக்க வாட்ஸ்அப் +91 94891 90666 எண்ணுக்குச் செய்தி அனுப்புங்கள்.</li></ul><p><b>பாதுகாப்பு.</b> உங்கள் தகவல் கூகுள் ஃபயர்பேஸில் சேமிக்கப்படுகிறது; நீங்களும் உரிமையாளரும் மட்டுமே படிக்க முடியும். உங்கள் கூகுள் கணக்கைப் பாதுகாப்பாக வைத்திருங்கள்.</p>", "terms": "<p><b>1. கடையைப் பயன்படுத்துதல்.</b> இந்த இணையதளத்தைப் பயன்படுத்தி ஆர்டர் செய்தால் இந்த விதிமுறைகளையும் தனியுரிமைக் கொள்கையையும் ஏற்கிறீர்கள். ஆர்டருக்கு கூகுளில் உள்நுழைய வேண்டும்.</p><p><b>2. விலை, இருப்பு.</b> விலையும் இருப்பும் முன்னறிவிப்பின்றி மாறலாம். திரையில் நிறம் சற்று வேறுபடலாம்.</p><p><b>3. ஆர்டர், பணம்.</b></p><ul><li>UPI மூலம் மட்டுமே பணம் பெறுகிறோம். காட்டப்படும் சரியான தொகையைச் செலுத்தி, 12 இலக்க UPI பரிவர்த்தனை எண்ணை உள்ளிடவும்.</li><li>ஆர்டர் செய்த பிறகு \"பணம் நிலுவை\" என்று காட்டும். எங்கள் வங்கிக் கணக்கைச் சரிபார்த்து 24 மணி நேரத்துக்குள் உறுதிசெய்வோம்.</li><li>பணம் கிடைக்கவில்லை அல்லது எண் தவறாக இருந்தால் ஆர்டரை ரத்து செய்து உங்களைத் தொடர்புகொள்வோம்.</li><li>பொருள் இல்லையெனில் தெரிவித்து, செலுத்திய தொகையைத் திருப்பித் தருவோம்.</li></ul><p><b>4. டெலிவரி.</b> டெலிவரி கட்டணம் ₹100; ₹2,000 மற்றும் அதற்கு மேல் இலவசம். பொதுவாக 2 முதல் 5 நாட்கள் ஆகும்; இடத்தைப் பொறுத்து அதிகமாகலாம். சரியான முகவரி, வேலை செய்யும் எண்ணைக் கொடுக்கவும்.</p><p><b>5. திருப்பி அனுப்புதல்.</b> சேதமடைந்து வந்த பொருட்களுக்கு மட்டுமே; விவரம் திருப்பி அனுப்பும் கொள்கையில்.</p><p><b>6. மதிப்புரைகள்.</b> நேர்மையாகவும் மரியாதையாகவும் இருக்க வேண்டும்.</p><p><b>7. வருகை எண்ணிக்கை, உங்கள் தேர்வுகள்.</b> கடையை மேம்படுத்த பெயர் குறிப்பிடாமல் வருகைகளை எண்ணுகிறோம். நீங்கள் ஒப்புக்கொண்டால் பார்த்த பொருட்களைக் குறித்து வாட்ஸ்அப்பில் தெரிவிக்கலாம். எனது கணக்கில் மாற்றலாம்.</p><p><b>8. சட்டம்.</b> இந்த விதிமுறைகள் இந்திய சட்டங்களுக்கு உட்பட்டவை. எங்கள் கடை ஆத்தூர், தமிழ்நாட்டில் உள்ளது.</p>"};
 const CALL_NUMBER = "918610461607";                // call support number with 91
 const SHOP_EMAIL = "";                             // optional
 // Order alert email (EmailJS). Fill these 3 after making a free account at emailjs.com. Leave as is to switch it off.
@@ -902,8 +924,8 @@ function drawLines(first) {
       <div class="f" data-f="name"><label for="cname">Full name</label><input id="cname" autocomplete="name" maxlength="60" value="${esc(saved.name || state.user?.displayName || "")}"><div class="err">Enter your name using letters only.</div></div>
       <div class="f" data-f="phone"><label for="cphone">Mobile number</label><input id="cphone" inputmode="numeric" autocomplete="tel-national" placeholder="10 digit number" value="${esc(String(saved.phone || "").replace(/\D/g, "").slice(-10))}"><div class="err">Enter a valid 10 digit mobile number.</div></div>
       <div class="f" data-f="pin"><label for="cpin">Pincode</label><input id="cpin" inputmode="numeric" autocomplete="postal-code" placeholder="6 digit pincode" value="${esc(String(saved.pin || "").replace(/\D/g, "").slice(0, 6))}"><div class="err">Enter a valid 6 digit pincode.</div><small id="pinPlace" style="display:block;color:var(--wine);margin-top:4px"></small></div>
-      <div class="f" data-f="town"><label for="ctown">Town / area</label><input id="ctown" maxlength="60" autocomplete="address-level2" placeholder="Filled from your pincode" value="${esc(saved.town || "")}"><div class="err">Enter your town or area.</div></div>
-      <div class="f" data-f="state"><label for="cstate">State</label><input id="cstate" maxlength="40" autocomplete="address-level1" placeholder="Filled from your pincode" value="${esc(saved.state || "")}"><div class="err">Enter your state.</div></div>
+      <div class="f" data-f="town"><label for="ctown">Town / area</label><input id="ctown" maxlength="60" autocomplete="address-level2" placeholder="From pincode" value="${esc(saved.town || "")}"><div class="err">Enter your town or area.</div></div>
+      <div class="f" data-f="state"><label for="cstate">State</label><input id="cstate" maxlength="40" autocomplete="address-level1" placeholder="From pincode" value="${esc(saved.state || "")}"><div class="err">Enter your state.</div></div>
       <div class="f" data-f="addr"><label for="caddr">Address (house number, street, area)</label><textarea id="caddr" rows="2" maxlength="200" autocomplete="street-address" placeholder="House number, street, area">${esc(saved.addr || "")}</textarea><div class="err">Enter your delivery address.</div></div>
       <h3>Payment</h3>
       ${RAZORPAY_KEY_ID.includes("xxxx") ? "" : `<label class="pay"><input type="radio" name="pay" value="online" checked><span><b>Pay online</b><small>UPI, cards and net banking through Razorpay</small></span></label>`}
@@ -912,12 +934,13 @@ function drawLines(first) {
       <div id="upiBox" class="upibox">
         <p class="upih">Pay <b>${money(sub() + delivery())}</b> to <b>${esc(UPI_NAME)}</b></p>
         <a class="wide upiapp" href="upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent(UPI_NAME)}&am=${sub() + delivery()}&cu=INR&tn=${encodeURIComponent("Order payment")}">Pay with my UPI app</a>
-        <p class="upis">On a computer, or another phone? Scan this QR with any UPI app and enter the amount shown above.</p>
+        <p class="upis">Or scan this QR with any UPI app on your phone and enter the amount shown above.</p>
         <img class="upiqr" src="/img/upi-qr.png" alt="UPI QR code of ${esc(UPI_NAME)}" width="260" height="308" loading="lazy">
         <p class="upis">UPI ID: <b>${esc(UPI_ID)}</b></p>
         <div class="f" data-f="utr"><label for="cutr">UPI transaction number (12 digits)</label><input id="cutr" inputmode="numeric" maxlength="12" placeholder="Shown in your UPI app after paying"><div class="err">Enter the 12 digit UPI transaction number from your payment.</div></div>
         <p class="upis"><b>Why is my order shown as "Payment pending"?</b> We check our bank account by hand. Your order is confirmed within 24 hours after we see your payment. Please pay the exact amount above.</p>
       </div>` : ""}
+      <div class="f" data-f="agree"><label class="pchk"><input type="checkbox" id="cagree"> <span>I agree to the <button type="button" class="lk" data-act="info" data-k="terms">Terms of Use</button> and <button type="button" class="lk" data-act="info" data-k="privacy">Privacy Policy</button>.<small style="display:block;color:#666;margin-top:2px">This includes noting the products I view and WhatsApp messages about them. I can change this any time in My Account.</small></span></label><div class="err">Please tick the box to agree before placing your order.</div></div>
       <button type="button" class="wide" id="placeBtn" data-act="place"></button>
     </form>`;
     document.querySelectorAll("#form .f input, #form .f textarea").forEach(i => i.addEventListener("input", () => i.closest(".f")?.classList.remove("bad")));
@@ -974,13 +997,13 @@ function trackView(id) {
 setTimeout(trackVisit, 2500);
 /* ---------- privacy choices (consent) ---------- */
 state.consent = null; let consentShown = false;
-const privForm = c => `<label class="pchk"><input type="checkbox" id="pcTrack"${c.trackOk ? " checked" : ""}> <span>Remember which products I view, so the shop can suggest things I may like.</span></label>
-<label class="pchk"><input type="checkbox" id="pcMsg"${c.msgOk ? " checked" : ""}> <span>WhatsApp me about products I looked at (optional).</span></label>
-<div id="pcPhoneW"${c.msgOk ? "" : " hidden"}><label for="pcPhone" class="muted">WhatsApp number (10 digits)</label><input id="pcPhone" inputmode="numeric" maxlength="10" autocomplete="tel-national" value="${esc(c.msgPhone || saved.phone || "")}"><div class="err" id="pcErr" hidden style="display:none;color:#b00020">Enter a valid 10 digit mobile number.</div></div>`;
+const privForm = c => `<label class="pchk"><input type="checkbox" id="pcAgree"${c.trackOk ? " checked" : ""}> <span>I agree to the Terms of Use and Privacy Policy, including that the shop notes the products I view and may message me on WhatsApp about them.</span></label>
+<div id="pcPhoneW"${c.trackOk ? "" : " hidden"}><label for="pcPhone" class="muted">My WhatsApp number (10 digits)</label><input id="pcPhone" inputmode="numeric" maxlength="10" autocomplete="tel-national" value="${esc(c.msgPhone || saved.phone || "")}"><div class="err" id="pcErr" hidden style="display:none;color:#b00020">Enter a valid 10 digit mobile number.</div></div>`;
 function readPriv() {
-  const msgOk = $("pcMsg").checked, trackOk = $("pcTrack").checked || msgOk, ph = ($("pcPhone").value || "").replace(/\D/g, "");
-  if (msgOk && !/^[6-9]\d{9}$/.test(ph)) { const e = $("pcErr"); e.hidden = false; e.style.display = "block"; $("pcPhone").focus(); return null; }
-  return {trackOk, msgOk, msgPhone: msgOk ? ph : ""};
+  const ok = $("pcAgree").checked, ph = ($("pcPhone").value || "").replace(/\D/g, "");
+  if (!ok) return {trackOk: false, msgOk: false, msgPhone: ""};
+  if (!/^[6-9]\d{9}$/.test(ph)) { const e = $("pcErr"); e.hidden = false; e.style.display = "block"; $("pcPhone").focus(); return null; }
+  return {trackOk: true, msgOk: true, msgPhone: ph};
 }
 async function savePriv(v) {
   if (!state.user) return false;
@@ -988,16 +1011,16 @@ async function savePriv(v) {
   catch (e) { toast("Could not save your choice. Please try again."); return false; }
 }
 document.addEventListener("change", e => {
-  if (e.target.id === "pcMsg") { $("pcPhoneW").hidden = !e.target.checked; if (e.target.checked) $("pcTrack").checked = true; }
+  if (e.target.id === "pcAgree") $("pcPhoneW").hidden = !e.target.checked;
 });
 async function loadConsent(u) {
   try { const sn = await getDoc(doc(db, "users", u.uid)); state.consent = sn.exists() ? sn.data() : {}; } catch (e) { state.consent = {}; }
-  if (!state.consent.consentAt && !consentShown && state.user?.uid === u.uid) showConsent();
+  
 }
 function showConsent() {
   if (document.querySelector(".cfm.consent")) return; consentShown = true;
   const w = document.createElement("div"); w.className = "cfm consent";
-  w.innerHTML = `<div class="cfmbox" role="dialog" aria-modal="true"><h3>Your privacy choices</h3><p class="muted" style="line-height:1.5">These are optional. You can still shop if you choose neither. You can change them any time in My Account. <button class="lk" data-act="info" data-k="privacy" style="background:none;border:0;padding:0;color:#5b0f26;text-decoration:underline;cursor:pointer">Privacy policy</button></p>${privForm({})}<div class="cfmb"><button class="cfmno">No thanks</button><button class="cfmyes">Save my choice</button></div></div>`;
+  w.innerHTML = `<div class="cfmbox" role="dialog" aria-modal="true"><h3>Your privacy choices</h3><p class="muted" style="line-height:1.5">This is optional. You can still shop without it, and you can change it any time in My Account. Read the <button class="lk" data-act="info" data-k="terms" style="background:none;border:0;padding:0;color:#5b0f26;text-decoration:underline;cursor:pointer">Terms of Use</button> and <button class="lk" data-act="info" data-k="privacy" style="background:none;border:0;padding:0;color:#5b0f26;text-decoration:underline;cursor:pointer">Privacy policy</button></p>${privForm({})}<div class="cfmb"><button class="cfmno">No thanks</button><button class="cfmyes">I agree</button></div></div>`;
   w.querySelector(".cfmno").onclick = async () => { if (await savePriv({trackOk: false, msgOk: false, msgPhone: ""})) w.remove(); };
   w.querySelector(".cfmyes").onclick = async () => { const v = readPriv(); if (v && await savePriv(v)) { w.remove(); toast("Saved. Thank you."); } };
   document.body.appendChild(w);
@@ -1132,12 +1155,14 @@ async function place() {
   const v = validate(); if (!v) return;
   if (!db) return toast("Shop setup is not finished.");
   const mode = document.querySelector('input[name="pay"]:checked').value;
+  if (!$("cagree")?.checked) { const f = $("cagree")?.closest(".f"); f?.classList.add("bad"); f?.scrollIntoView({block: "center", behavior: "smooth"}); return toast("Please tick the box to agree to the Terms of Use and Privacy Policy."); }
   let utr = "";
   if (mode === "upi") {
     utr = ($("cutr")?.value || "").replace(/\s+/g, "");
     if (!/^\d{12}$/.test(utr)) { const f = $("cutr")?.closest(".f"); f?.classList.add("bad"); f?.scrollIntoView({block: "center", behavior: "smooth"}); return toast("Please pay first, then enter the 12 digit UPI transaction number."); }
   }
   if (!await confirmOrder(v, mode)) return;
+  if (!state.consent?.trackOk) savePriv({trackOk: true, msgOk: true, msgPhone: v.phone});
   store.set("customer", {name: v.name, phone: v.phone, addr: v.addr, pin: v.pin, town: v.town, state: v.state});
   const s = sub(), d = delivery(), total = s + d;
   const order = {items, name: v.name, phone: v.phone, address: [v.addr, v.town, v.area, v.state, v.pin].filter(Boolean).join(", "), subtotal: s, delivery: d, total, mode, status: mode === "online" || mode === "upi" ? "payment pending" : "new", createdAt: serverTimestamp()};
