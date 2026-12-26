@@ -399,11 +399,11 @@ const SHOP_EMAIL = "";                             // optional
 const ADMIN_URL = "https://anuhasiniabhi.github.io/abhi/";   // your admin page address
 const EMAILJS = {service: "service_q2w5ehv", template: "template_i0swz8t", key: "dUwOCrjTgQK5XSMk3"};
 const RAZORPAY_KEY_ID = "rzp_test_xxxxxxxxxxxx";   // Razorpay Key ID (test first, then live)
-const UPI_ID = "9095590666@paytm", UPI_NAME = "Sri Bhagavan Imitation and Gifts";   // customers pay here by scanning the QR; you confirm in your bank app
+const UPI_ID = "anukavitha805@oksbi", UPI_NAME = "Sri Bhagavan Imitation and Gifts";   // customers pay here by scanning the QR; you confirm in your bank app
 const upiLink = amt => "upi://pay?pa=" + encodeURIComponent(UPI_ID) + "&pn=" + encodeURIComponent(UPI_NAME) + "&am=" + amt + "&cu=INR&tn=" + encodeURIComponent("Order payment");
 function upiQrHtml(amt) {
   try { const q = window.qrcode(0, "M"); q.addData(upiLink(amt)); q.make(); return '<div class="upiqr upiqrsvg" role="img" aria-label="UPI QR code of ' + esc(UPI_NAME) + ' for ' + amt + ' rupees">' + q.createSvgTag({cellSize: 6, margin: 3, scalable: true}) + "</div>"; }
-  catch (e) { return '<img class="upiqr" src="/img/upi-qr.png" alt="UPI QR code of ' + esc(UPI_NAME) + '" width="260" height="308">'; }
+  catch (e) { return '<img class="upiqr" src="/img/upi-qr.png" alt="UPI QR code of ' + esc(UPI_NAME) + '" width="260" height="292">'; }
 }
 const DELIVERY_CHARGE = 100;
 const FREE_DELIVERY_ABOVE = 2000;
