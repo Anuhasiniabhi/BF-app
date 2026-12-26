@@ -1,5 +1,8 @@
 name: Update sitemap and product pages
 on:
+  push:
+    branches: [main]
+    paths: ["index.html", "scripts/gen-seo.mjs"]
   schedule:
     - cron: "30 20 * * *"
   workflow_dispatch:
