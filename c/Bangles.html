@@ -502,24 +502,34 @@ function renderSubs() {
   glidePill(el, ks.length);
 }
 let navPos = null;
+const noMotion = matchMedia("(prefers-reduced-motion:reduce)");
+function slideFrom(pill, from, to) {
+  pill.style.transition = "none";
+  pill.style.width = to.w + "px"; if (to.h != null) { pill.style.top = to.y + "px"; pill.style.height = to.h + "px"; }
+  const tf = o => "translateX(" + o.x + "px)";
+  pill.style.transform = tf(to);
+  if (!from || noMotion.matches || !pill.animate) return;
+  const fr = o => { const f = {transform: tf(o), width: o.w + "px"}; if (o.h != null) { f.top = o.y + "px"; f.height = o.h + "px"; } return f; };
+  pill.animate([fr(from), fr(to)], {duration: 280, easing: "cubic-bezier(.3,.7,.2,1)"});
+}
 function glideNav() {
   const el = $("mainnav"); if (!el) return;
-  const on = el.querySelector("a.on"); if (!on) { navPos = null; return; }
+  const on = el.querySelector("a.on");
   const pill = document.createElement("i"); pill.className = "nav-pill"; el.prepend(pill);
-  const set = (x, w, y, h) => { pill.style.width = w + "px"; pill.style.height = h + "px"; pill.style.top = y + "px"; pill.style.transform = "translateX(" + x + "px)"; };
+  if (!on) { pill.style.opacity = "0"; return; }
   const n = {x: on.offsetLeft - 11, w: on.offsetWidth + 22, y: on.offsetTop - 5, h: on.offsetHeight + 10};
-  if (navPos) { set(navPos.x, navPos.w, navPos.y, navPos.h); void pill.offsetWidth; requestAnimationFrame(() => set(n.x, n.w, n.y, n.h)); } else set(n.x, n.w, n.y, n.h);
+  slideFrom(pill, navPos, n);
   navPos = n;
 }
-let pillPos = null;
+let pillPos = null, pillTop = null;
 function glidePill(el, has) {
-  el.classList.toggle("pg", !!has); if (!has) { pillPos = null; return; }
-  const on = el.querySelector(".sc.on"); if (!on) { pillPos = null; return; }
+  el.classList.toggle("pg", !!has); if (!has) { pillPos = null; pillTop = null; return; }
+  const on = el.querySelector(".sc.on"); if (!on) return;
+  const top = catParent(state.cat) || state.cat; if (top !== pillTop) { pillPos = null; pillTop = top; }
   const pill = document.createElement("i"); pill.className = "sc-pill"; el.prepend(pill);
-  const set = (x, w) => { pill.style.width = w + "px"; pill.style.transform = "translateX(" + x + "px)"; };
-  const x = on.offsetLeft, w = on.offsetWidth;
-  if (pillPos) { set(pillPos.x, pillPos.w); void pill.offsetWidth; requestAnimationFrame(() => set(x, w)); } else set(x, w);
-  pillPos = {x, w};
+  const n = {x: on.offsetLeft, w: on.offsetWidth};
+  slideFrom(pill, pillPos, n);
+  pillPos = n;
 }
 function inCat(p, c) { return !c || p.cat === c || kids(c).some(k => k.name === p.cat); }
 function visible() {
@@ -1075,7 +1085,7 @@ async function drawAccount() {
     return;
   }
   const u = state.user;
-  $("dBody").innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 2px"><p style="margin:0;min-width:0"><b>${esc(u.displayName || "Welcome")}</b><br><span class="muted" style="word-break:break-all">${esc(u.email || "")}</span></p><button data-act="logout" style="flex:none;padding:8px 14px;border-radius:20px;border:1px solid var(--line,#c9a45c);background:#fff;color:#5b0f26;font-weight:700;cursor:pointer">Log out</button></div><h3>My orders · என் ஆர்டர்கள்</h3><div id="myOrders" class="muted" style="padding:10px 0">Loading…</div><h3>Privacy choices</h3>${privForm(state.consent || {})}<button class="wide" data-act="savepriv">Save my choices</button><p style="margin:10px 0"><button class="lk" data-act="delhist" style="background:none;border:0;padding:0;color:#5b0f26;text-decoration:underline;cursor:pointer">Delete my viewing history</button> · <button class="lk" data-act="info" data-k="privacy" style="background:none;border:0;padding:0;color:#5b0f26;text-decoration:underline;cursor:pointer">Privacy policy</button></p>`;
+  $("dBody").innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 2px"><p style="margin:0;min-width:0"><b>${esc(u.displayName || "Welcome")}</b><br><span class="muted" style="word-break:break-all">${esc(u.email || "")}</span></p><button data-act="logout" style="flex:none;padding:8px 14px;border-radius:20px;border:1px solid var(--line,#c9a45c);background:#fff;color:#5b0f26;font-weight:700;cursor:pointer">Log out</button></div><h3>My orders · என் ஆர்டர்கள்</h3><div id="myOrders" class="muted" style="padding:10px 0">Loading…</div><p style="margin:14px 0 6px"><button class="lk" data-act="privtoggle" aria-expanded="false" style="background:none;border:0;padding:0;color:#5b0f26;text-decoration:underline;cursor:pointer">Privacy choices</button></p><div id="privBox" hidden>${privForm(state.consent || {})}<button class="wide" data-act="savepriv">Save my choices</button></div><p style="margin:10px 0"><button class="lk" data-act="delhist" style="background:none;border:0;padding:0;color:#5b0f26;text-decoration:underline;cursor:pointer">Delete my viewing history</button> · <button class="lk" data-act="info" data-k="privacy" style="background:none;border:0;padding:0;color:#5b0f26;text-decoration:underline;cursor:pointer">Privacy policy</button></p>`;
   try {
     const s = await getDocs(query(collection(db, "orders"), where("uid", "==", u.uid)));
     if (state.user?.uid !== u.uid || state.mode !== "account") return;
@@ -1234,6 +1244,7 @@ document.addEventListener("click", e => {
     case "wish": toggleWish(id); break;
     case "cart": case "checkout": openDrawer("cart"); break;
     case "account": openDrawer("account"); break;
+    case "privtoggle": { const b = $("privBox"); if (b) { b.hidden = !b.hidden; t.setAttribute("aria-expanded", String(!b.hidden)); } break; }
     case "savepriv": { const v = readPriv(); if (v) savePriv(v).then(ok => ok && toast("Your choices are saved.")); break; }
     case "delhist": if (confirm("Delete your viewing history?")) deleteHistory(); break;
     case "stopcount": { const off = !countingOff(); store.set("noCount", off); toast(off ? "We will not count your visits on this device." : "Visit counting is on again."); break; }
