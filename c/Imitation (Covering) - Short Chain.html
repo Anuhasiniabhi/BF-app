@@ -245,7 +245,8 @@ header.small .brand b{font-size:21px!important}
 @media(max-width:850px){header .logo{width:54px!important;height:54px!important}header .brand b{font-size:23px!important}header .actions button{width:62px;min-width:62px!important}}
 .botbtn{width:66px!important;height:66px!important;background:radial-gradient(circle at 50% 35%,#7a1a38,#33071a)!important;animation:botbob 3s ease-in-out infinite}
 .botbtn{background:none!important;border:0!important;box-shadow:none!important;width:130px!important;height:126px!important;filter:drop-shadow(0 4px 8px #000a)}
-.float{display:none!important}.botbtn svg{width:100%!important;height:100%!important}.botbub{left:124px!important;bottom:34px!important}
+.botbtn svg{width:100%!important;height:100%!important}.botbub{left:124px!important;bottom:34px!important}
+@media(min-width:851px){.float{display:none!important}}@media(max-width:850px){body .float{display:grid!important;position:fixed!important;left:10px!important;right:auto!important;bottom:62px!important;z-index:31;width:44px;height:44px;opacity:1}body:not(.v-home) .float{bottom:122px!important}body .float.empty{display:grid!important}body .float #floatcount:empty{display:none}}
 @media(max-width:850px){.botbtn{width:104px!important;height:101px!important}.botbub{left:auto!important;right:98px!important;bottom:26px!important}}
 .botbtn .wv{transform-box:view-box;transform-origin:41.8px 28px;transform:rotate(190deg)}.botbtn .bk{transform-box:fill-box;transform-origin:center;animation:botblink 4.5s infinite}@keyframes botblink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}.botbtn .ah{animation:botglow 2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes botglow{50%{transform:scale(1.25)}}
 .botbtn.hi .wv{animation:botwave2 3.2s ease-in-out 1}
@@ -911,7 +912,7 @@ function renderMini() {
 }
 function updateBadges() {
   const n = itemCount();
-  $("count").textContent = n; $("floatcount").textContent = n; $("pdCartN").textContent = n; { const t = $("pdCkT"); if (t) t.textContent = n ? "Proceed to buy (" + n + (n === 1 ? " item)" : " items)") : "Buy now"; const k = $("pdCk"); if (k) k.setAttribute("aria-label", n ? "Proceed to buy, " + n + " in cart" : "Buy now"); } $("bcount").textContent = n ? "(" + n + ")" : "";
+  $("count").textContent = n; $("floatcount").textContent = n || ""; $("pdCartN").textContent = n; { const t = $("pdCkT"); if (t) t.textContent = n ? "Proceed to buy (" + n + (n === 1 ? " item)" : " items)") : "Buy now"; const k = $("pdCk"); if (k) k.setAttribute("aria-label", n ? "Proceed to buy, " + n + " in cart" : "Buy now"); } $("bcount").textContent = n ? "(" + n + ")" : "";
   $("wcount").textContent = state.wish.length ? `(${state.wish.length})` : "";
   renderMini();
 }
@@ -972,8 +973,8 @@ function drawLines(first) {
       <div id="upiBox" class="upibox">
         <div id="upiDyn">${upiDynHtml()}</div>
         <p class="upis">UPI ID: <b>${esc(UPI_ID)}</b></p>
-        <div class="f" data-f="utr"><label for="cutr">UPI transaction number (12 digits)</label><input id="cutr" inputmode="numeric" maxlength="12" placeholder="Shown in your UPI app after paying"><div class="err">Enter the 12 digit UPI transaction number from your payment.</div></div>
-        <div class="f shotf" data-f="shot"><label for="cshot">Payment screenshot (optional)</label><input id="cshot" type="file" accept="image/*"><div class="hint" id="cshotn" style="font-size:12.5px;color:#6b5a50;margin-top:4px">Adding a screenshot of your payment helps us confirm your order faster, especially if the number was typed wrongly.</div></div>
+        <div class="f" data-f="utr"><label for="cutr">UPI transaction number (12 digits), or add a screenshot below</label><input id="cutr" inputmode="numeric" maxlength="12" placeholder="Shown in your UPI app after paying"><div class="err">Enter the 12 digit UPI transaction number from your payment.</div></div>
+        <div class="f shotf" data-f="shot"><label for="cshot">Payment screenshot (needed if you skip the number)</label><input id="cshot" type="file" accept="image/*"><div class="hint" id="cshotn" style="font-size:12.5px;color:#6b5a50;margin-top:4px">Adding a screenshot of your payment helps us confirm your order faster, especially if the number was typed wrongly.</div></div>
         <p class="upis"><b>Why is my order shown as "Payment pending"?</b> We check our bank account by hand. Your order is confirmed within 24 hours after we see your payment. Please pay the exact amount above.</p>
       </div>` : ""}
       <p class="agreeln">By placing your order, you agree to our <button type="button" class="lk" data-act="info" data-k="terms">Terms of Use</button> and <button type="button" class="lk" data-act="info" data-k="privacy">Privacy Policy</button>, including noting the products you view and WhatsApp messages about them. You can change this any time in My Account.</p>
@@ -1214,14 +1215,14 @@ async function place() {
   let utr = "";
   if (mode === "upi") {
     utr = ($("cutr")?.value || "").replace(/\s+/g, "");
-    if (!/^\d{12}$/.test(utr)) { const f = $("cutr")?.closest(".f"); f?.classList.add("bad"); f?.scrollIntoView({block: "center", behavior: "smooth"}); return toast("Please pay first, then enter the 12 digit UPI transaction number."); }
+    const hasShot = !!$("cshot")?.files?.[0];
+    if (utr ? !/^\d{12}$/.test(utr) : !hasShot) { const f = $("cutr")?.closest(".f"); f?.classList.add("bad"); f?.scrollIntoView({block: "center", behavior: "smooth"}); return toast(utr ? "The UPI transaction number must be 12 digits." : "Please pay first, then enter the 12 digit UPI transaction number or add a screenshot of your payment."); }
   }
   if (!state.consent?.trackOk) savePriv({trackOk: true, msgOk: true, msgPhone: v.phone});
   store.set("customer", {name: v.name, phone: v.phone, addr: v.addr, pin: v.pin, town: v.town, state: v.state});
   const s = sub(), d = delivery(), total = s + d;
   const order = {items, name: v.name, phone: v.phone, address: [v.addr, v.town, v.area, v.state, v.pin].filter(Boolean).join(", "), subtotal: s, delivery: d, total, mode, status: mode === "online" || mode === "upi" ? "payment pending" : "new", createdAt: serverTimestamp()};
-  if (mode === "upi") order.utr = utr;
-  if (mode === "upi") { const sf = $("cshot")?.files?.[0]; if (sf) { const sd = await shotPhoto(sf); if (sd) order.shot = sd; } }
+  if (mode === "upi") { if (utr) order.utr = utr; const sf = $("cshot")?.files?.[0]; if (sf) { const sd = await shotPhoto(sf); if (sd) order.shot = sd; } if (!order.utr && !order.shot) return toast("Could not read that screenshot. Please enter the 12 digit UPI transaction number or choose another screenshot."); }
   order.uid = state.user.uid; order.email = state.user.email || "";
   const btn = $("placeBtn"); btn.disabled = true; btn.textContent = "Placing order…";
   const reset = () => { btn.disabled = false; setPlaceLabel(); };
@@ -1236,7 +1237,7 @@ async function place() {
   }
   const finish = () => { store.set("pend", {}); state.cart = {}; store.set("cart", {}); updateBadges(); render(); };
   if (mode === "cod") { if (!dup) { notifyOrder(order, ref.id, "Cash on delivery"); waConfirm(ref.id); } finish(); return showDone(order, "Payment: Cash on delivery", "You will pay on delivery"); }
-  if (mode === "upi") { if (!dup) notifyOrder(order, ref.id, "UPI (payment pending, UTR " + utr + ")"); finish(); return showDone(order, "Payment: UPI, pending check", "Your payment is pending. We check our bank account and confirm your order within 24 hours"); }
+  if (mode === "upi") { if (!dup) notifyOrder(order, ref.id, "UPI (payment pending, " + (utr ? "UTR " + utr : "screenshot only, no UTR") + ")"); finish(); return showDone(order, "Payment: UPI, pending check", "Your payment is pending. We check our bank account and confirm your order within 24 hours"); }
   if (typeof Razorpay === "undefined") { reset(); return toast("Online payment is not available right now."); }
   const rzp = new Razorpay({
     key: RAZORPAY_KEY_ID, amount: total * 100, currency: "INR", name: SHOP_NAME, description: "Order payment",
