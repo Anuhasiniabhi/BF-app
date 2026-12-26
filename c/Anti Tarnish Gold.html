@@ -356,7 +356,7 @@ body.v-cat #catStrip,body.v-cats #catStrip{display:none}
 
 <script type="module">
 // Set to true to open online ordering again.
-const ORDERS_OPEN = false;
+const ORDERS_OPEN = true;
 if (!ORDERS_OPEN) { document.body.classList.add("viewonly"); const vb = document.getElementById("vbanner"); if (vb) vb.hidden = false; }
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {initializeFirestore, collection, onSnapshot, addDoc, updateDoc, setDoc, deleteDoc, doc, serverTimestamp, query, where, getDocs, getDoc, increment} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
