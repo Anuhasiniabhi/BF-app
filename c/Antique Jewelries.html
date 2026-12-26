@@ -501,47 +501,8 @@ function renderSubs() {
   el.hidden = !ks.length;
   glidePill(el, ks.length);
 }
-let navPos = null, navKey = null;
-const noMotion = matchMedia("(prefers-reduced-motion:reduce)");
-function slideFrom(pill, from, to) {
-  pill.style.transition = "none";
-  pill.style.width = to.w + "px"; if (to.h != null) { pill.style.top = to.y + "px"; pill.style.height = to.h + "px"; }
-  const tf = o => "translateX(" + o.x + "px)";
-  pill.style.transform = tf(to);
-  if (!from || noMotion.matches || !pill.animate || (from.x === to.x && from.w === to.w)) return;
-  const fr = o => { const f = {transform: tf(o), width: o.w + "px"}; if (o.h != null) { f.top = o.y + "px"; f.height = o.h + "px"; } return f; };
-  pill.animate([fr(from), fr(to)], {duration: 280, easing: "cubic-bezier(.3,.7,.2,1)"});
-}
-const itemKey = el => el.dataset.cat || el.getAttribute("href") || el.dataset.act || el.textContent;
-const navBox = a => ({x: a.offsetLeft - 11, w: a.offsetWidth + 22, y: a.offsetTop - 5, h: a.offsetHeight + 10});
-function glideNav(still) {
-  const el = $("mainnav"); if (!el) return;
-  const on = el.querySelector("a.on");
-  el.querySelectorAll(".nav-pill").forEach(x => x.remove());
-  const pill = document.createElement("i"); pill.className = "nav-pill"; el.prepend(pill);
-  if (!on) { pill.style.opacity = "0"; return; }
-  const n = navBox(on), key = itemKey(on);
-  let from = navPos;
-  if (navKey && navKey !== key) { const prev = [...el.querySelectorAll("a")].find(a => itemKey(a) === navKey); if (prev) from = navBox(prev); }
-  slideFrom(pill, still ? null : from, n);
-  navPos = n; navKey = key;
-}
-let pillPos = null, pillTop = null, pillKey = null;
-function glidePill(el, has, still) {
-  el.classList.toggle("pg", !!has); if (!has) { pillPos = null; pillTop = null; pillKey = null; return; }
-  const on = el.querySelector(".sc.on"); if (!on) return;
-  const top = catParent(state.cat) || state.cat; if (top !== pillTop) { pillPos = null; pillKey = null; pillTop = top; }
-  el.querySelectorAll(".sc-pill").forEach(x => x.remove());
-  const pill = document.createElement("i"); pill.className = "sc-pill"; el.prepend(pill);
-  const box = c => ({x: c.offsetLeft, w: c.offsetWidth}), n = box(on), key = itemKey(on);
-  let from = pillPos;
-  if (pillKey && pillKey !== key) { const prev = [...el.querySelectorAll(".sc")].find(c => itemKey(c) === pillKey); if (prev) from = box(prev); }
-  slideFrom(pill, still ? null : from, n);
-  pillPos = n; pillKey = key;
-}
-function snapPills() { const sc = $("subcats"); glideNav(true); if (sc && !sc.hidden) glidePill(sc, true, true); }
-addEventListener("resize", snapPills);
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(snapPills);
+function glideNav() { const el = $("mainnav"); if (el) el.querySelectorAll(".nav-pill").forEach(x => x.remove()); }
+function glidePill(el) { el.classList.remove("pg"); el.querySelectorAll(".sc-pill").forEach(x => x.remove()); }
 function inCat(p, c) { return !c || p.cat === c || kids(c).some(k => k.name === p.cat); }
 function visible() {
   const q = $("filter").value.trim().toLowerCase(), s = $("sort").value;
