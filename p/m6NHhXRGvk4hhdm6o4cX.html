@@ -289,6 +289,8 @@ body.v-cat #catStrip,body.v-cats #catStrip{display:none}
 .subcats.pg{position:relative}.subcats.pg .sc{position:relative;z-index:1}.subcats.pg .sc.on{background:transparent!important;border-color:#e9c98f!important;box-shadow:none!important}.sc-pill{position:absolute;top:2px;height:calc(100% - 14px);background:#fff3d6;box-shadow:0 0 0 3px #e9c98f88;border-radius:99px;z-index:0;pointer-events:none;transition:transform .26s ease-out,width .26s ease-out}
 @media(prefers-reduced-motion:reduce){.sc-pill,.search{transition:none!important}}
 .upibox{border:1px dashed var(--gold);border-radius:10px;padding:12px;margin:8px 0;background:#fffaf0}.upibox[hidden]{display:none}.upih{margin:0 0 10px}.upis{font-size:13px;color:#555;line-height:1.5;margin:8px 0}.upiqr{display:block;margin:6px auto;max-width:70%;height:auto;border-radius:10px}a.upiapp{display:block;text-align:center;text-decoration:none;box-sizing:border-box}
+#mainnav{position:relative}#mainnav a:first-of-type{margin-left:auto}#mainnav a:last-of-type{margin-right:auto}#mainnav a{position:relative;z-index:1}.nav-pill{position:absolute;left:0;border-radius:99px;background:rgba(233,201,143,.16);border:1px solid rgba(233,201,143,.55);z-index:0;pointer-events:none;transition:transform .26s ease-out,width .26s ease-out,top .26s ease-out,height .26s ease-out;margin:0}
+@media(prefers-reduced-motion:reduce){.nav-pill{transition:none!important}}
 </style>
 <script async src="https://checkout.razorpay.com/v1/checkout.js"></script>
 <script type="application/ld+json" id="ldProduct">{"@context":"https://schema.org","@type":"Product","name":"PARROT RUBI NECLACE","description":"PARROT RUBI NECLACE","category":"NECLACE","brand":{"@type":"Brand","name":"Bhagavan Imitation and Gifts"},"offers":{"@type":"Offer","url":"https://bhagavanstore.in/p/m6NHhXRGvk4hhdm6o4cX","priceCurrency":"INR","price":"2200","availability":"https://schema.org/InStock","seller":{"@type":"Organization","name":"Bhagavan Imitation and Gifts"}}}</script></head><body>
@@ -339,8 +341,8 @@ body.v-cat #catStrip,body.v-cats #catStrip{display:none}
 <ul><li>Prices and stock can change without notice. Colours may look slightly different on your screen.</li>
 <li>An order is confirmed only after we accept it. If an item is not available, we will tell you and refund any amount you have paid.</li>
 <li>Please give correct details. We are not responsible for delays caused by a wrong address or phone number.</li>
-<li>We count visits to the shop anonymously (no name, phone or email) to see which products are popular. You can stop this on your device from the Privacy policy page.</li>
-<li>If you log in and agree, we note which products you view so we can show better products and, only if you also agree, send you a WhatsApp message about items you looked at. We never share this with anyone. You can change your choice or delete your history anytime in Account > Privacy choices.</li>
+<li>We count visits anonymously to improve the shop. You can stop this in the Privacy policy.</li>
+<li>If you agree, we note the products you view and may message you on WhatsApp about them. You can change this any time in My Account.</li>
 <li>These terms are governed by the laws of India. Our shop is in Attur, Tamil Nadu.</li></ul></div></div>
 <div class="infov" id="infov" hidden data-act="infobg"><div class="infobox" role="dialog" aria-modal="true" aria-labelledby="infoT"><div class="infotop"><h2 id="infoT"></h2><button data-act="infoclose" aria-label="Close">✕</button></div><div class="ab" id="infoBody"></div></div></div>
 
@@ -463,6 +465,7 @@ function renderCats() {
   $("mainnav").innerHTML = `<a href="#" data-act="home" class="${state.view === "home" ? "on" : ""}">Home</a>`
     + l.slice(0, 5).map(c => `<a href="#" data-act="cat" data-cat="${esc(c.name)}" class="${state.cat === c.name ? "on" : ""}">${esc(c.name)}</a>`).join("")
     + `<a href="/categories" class="${state.view === "cats" ? "on" : ""}">All Categories</a><a href="#" data-act="offers" class="${state.offers ? "on" : ""}">Offers</a><a href="#" data-act="goto" data-to="footer">Contact</a>`;
+  glideNav();
   $("footCats").innerHTML = l.slice(0, 6).map(c => `<button class="fl" data-act="cat" data-cat="${esc(c.name)}">${esc(c.name)}</button>`).join("");
   const sel = $("catfilter"), keep = state.cat;
   sel.innerHTML = `<option value="">All categories</option>` + l.map(c => `<option value="${esc(c.name)}">${esc(c.name)}</option>` + kids(c.name).map(k => `<option value="${esc(k.name)}">&nbsp;&nbsp;- ${esc(k.label || k.name)}</option>`).join("")).join("");
@@ -475,6 +478,16 @@ function renderSubs() {
   el.innerHTML = ks.length ? `<button class="sc${state.cat === top ? " on" : ""}" data-act="cat" data-cat="${esc(top)}">All ${esc(top)}</button>` + ks.map(k => `<button class="sc${state.cat === k.name ? " on" : ""}" data-act="cat" data-cat="${esc(k.name)}">${esc(k.label || k.name)}</button>`).join("") : "";
   el.hidden = !ks.length;
   glidePill(el, ks.length);
+}
+let navPos = null;
+function glideNav() {
+  const el = $("mainnav"); if (!el) return;
+  const on = el.querySelector("a.on"); if (!on) { navPos = null; return; }
+  const pill = document.createElement("i"); pill.className = "nav-pill"; el.prepend(pill);
+  const set = (x, w, y, h) => { pill.style.width = w + "px"; pill.style.height = h + "px"; pill.style.top = y + "px"; pill.style.transform = "translateX(" + x + "px)"; };
+  const n = {x: on.offsetLeft - 11, w: on.offsetWidth + 22, y: on.offsetTop - 5, h: on.offsetHeight + 10};
+  if (navPos) { set(navPos.x, navPos.w, navPos.y, navPos.h); void pill.offsetWidth; requestAnimationFrame(() => set(n.x, n.w, n.y, n.h)); } else set(n.x, n.w, n.y, n.h);
+  navPos = n;
 }
 let pillPos = null;
 function glidePill(el, has) {
