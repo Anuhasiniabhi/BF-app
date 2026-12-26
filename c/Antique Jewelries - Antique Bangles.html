@@ -1292,7 +1292,7 @@ document.addEventListener("click", e => {
     case "wish": toggleWish(id); break;
     case "cart": case "checkout": openDrawer("cart"); break;
     case "account": openDrawer("account"); break;
-    case "pdsearch": { const f = $("pdSF"), bar = f.closest(".pdtop"); if (bar.classList.contains("srch") && $("pdSearch").value.trim()) { f.requestSubmit(); break; } bar.classList.add("srch"); setTimeout(() => $("pdSearch").focus(), 60); break; }
+    case "pdsearch": { const f = $("pdSF"), bar = f.closest(".pdtop"); if (bar.classList.contains("srch") && $("pdSearch").value.trim()) { f.requestSubmit(); break; } if (bar.classList.contains("srch")) { bar.classList.remove("srch"); $("pdSearch").blur(); break; } bar.classList.add("srch"); setTimeout(() => $("pdSearch").focus(), 60); break; }
     case "privtoggle": { const b = $("privBox"); if (b) { b.hidden = !b.hidden; t.setAttribute("aria-expanded", String(!b.hidden)); } break; }
     case "savepriv": { const v = readPriv(); if (v) savePriv(v).then(ok => ok && toast("Your choices are saved.")); break; }
     case "delhist": if (confirm("Delete your viewing history?")) deleteHistory(); break;
