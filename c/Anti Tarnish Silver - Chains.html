@@ -613,7 +613,7 @@ function render() {
   const PG = 8, inCat = !!state.cat && !home && !state.offers, pages = Math.max(1, Math.ceil(full / PG));
   if (state.pkey !== state.cat) { state.pkey = state.cat; state.hpage = 1; }
   if (!state.hpage || state.hpage > pages) state.hpage = 1;
-  if (home) l = l.slice(0, PG); else if (inCat) l = l.slice((state.hpage - 1) * PG, state.hpage * PG);
+  if (home) l = [...l].sort((x, y) => (Number(y.sold) || 0) - (Number(x.sold) || 0)).slice(0, PG); else if (inCat) l = l.slice((state.hpage - 1) * PG, state.hpage * PG);
   $("ptitle").textContent = state.offers ? "Offers" : state.cat ? catLabel(state.cat) : state.view === "home" ? "Popular Products" : $("filter").value.trim() ? "Search results" : "All Products";
   const par = catParent(state.cat), cr = [`<a href="/">Home</a>`];
   if (state.view !== "home") { cr.push(`<a href="/categories">Categories</a>`); if (par) cr.push(`<a href="/c/${encodeURIComponent(par)}">${esc(par)}</a>`); }
