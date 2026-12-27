@@ -302,6 +302,13 @@ body.pdo .helpfab,body.pdo .float{z-index:46!important}body.pdo .botbub,body.pdo
 @media(max-width:850px){body.pdo #waFloat{bottom:76px!important;left:10px!important}body.pdo .helpfab{bottom:78px!important}body.pdo .float{bottom:132px!important}}
 body.pdo .float,body.pdo #waFloat{display:none!important}
 .pdarr{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:40px;height:40px;border-radius:50%;border:0;background:#fffdf8e6;color:#5b0f26;font:bold 28px/1 Arial;display:grid;place-items:center;padding:0 0 3px;box-shadow:0 1px 6px #0005;cursor:pointer}.pdarr.l{left:8px}.pdarr.r{right:8px}.pdcnt{position:absolute;bottom:10px;right:12px;z-index:3;background:#000a;color:#fff;font-size:12px;border-radius:99px;padding:2px 10px}
+.authbox{margin-top:10px}.author{display:flex;align-items:center;gap:10px;margin:14px 0;color:#999;font-size:13px}.author::before,.author::after{content:"";flex:1;height:1px;background:var(--line)}
+.authtabs{display:flex;gap:6px;margin-bottom:10px}.authtabs button{flex:1;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:8px;padding:9px;font-weight:bold;font-size:13px;cursor:pointer}.authtabs button.on{background:var(--wine);color:#f3dcab;border-color:var(--wine)}
+.ae{display:block;width:100%;padding:11px;margin-top:8px;border:1px solid var(--line);border-radius:8px;font-size:15px}
+.aeshow{display:flex;align-items:center;gap:6px;font-size:13px;color:#666;margin-top:6px}.aeshow input{width:auto}
+.aebtn{width:100%;padding:12px;margin-top:10px;border:0;border-radius:8px;background:var(--wine);color:#f3dcab;font-weight:bold;font-size:15px;cursor:pointer}
+.aelink{display:block;width:100%;background:none;border:0;color:var(--wine);text-decoration:underline;font-size:13px;margin-top:10px;cursor:pointer;padding:0}
+.authmsg{background:#fde8e8;color:#8a1f1f;border-radius:8px;padding:9px 11px;font-size:13px;margin-top:10px}
 </style>
 <script async src="https://checkout.razorpay.com/v1/checkout.js"></script>
 <script type="application/ld+json" id="ldProduct">{"@context":"https://schema.org","@type":"Product","name":"Gold Chain Necklace with Rose Pendant","description":"A slim gold chain with an oval pendant showing a raised rose design. Soft, romantic and easy to wear every day. The extender chain lets you set the length you like. A thoughtful gift for someone special.","category":"Chains","brand":{"@type":"Brand","name":"Bhagavan Imitation and Gifts"},"offers":{"@type":"Offer","url":"https://bhagavanstore.in/p/uuXVJXhcg8kBXju5ymPK","priceCurrency":"INR","price":"170","availability":"https://schema.org/InStock","seller":{"@type":"Organization","name":"Bhagavan Imitation and Gifts"}}}</script></head><body>
@@ -395,7 +402,7 @@ const ORDERS_OPEN = true;
 if (!ORDERS_OPEN) { document.body.classList.add("viewonly"); const vb = document.getElementById("vbanner"); if (vb) vb.hidden = false; }
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {initializeFirestore, collection, onSnapshot, addDoc, updateDoc, setDoc, deleteDoc, doc, serverTimestamp, query, where, getDocs, getDoc, increment} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import {getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendEmailVerification, sendPasswordResetEmail, updateProfile} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 /* ===== EDIT THIS SECTION ===== */
 const SHOP_NAME  = "Bhagavan Imitation and Gifts";
@@ -831,7 +838,7 @@ function drawPdReviews() {
 }
 function drawPdForm() {
   const box = $("pdForm"); if (!box || !state.pd) return;
-  if (!state.user) { box.innerHTML = `<div class="loginbox"><h3>Want to review this product?</h3><p class="muted" style="font-size:14px">Log in with Google to write a review. · மதிப்புரை எழுத உள்நுழையவும்.</p><button class="gbtn" data-act="login"><b style="color:#4285f4;font-size:18px">G</b> Continue with Google</button></div>`; return; }
+  if (!state.user) { box.innerHTML = `<div class="loginbox"><h3>Want to review this product?</h3><p class="muted" style="font-size:14px">Log in to write a review. · மதிப்புரை எழுத உள்நுழையவும்.</p>${authBox()}</div>`; return; }
   const mine = myReview(state.pd);
   if (mine && revLocked(mine)) { box.innerHTML = `<div class="rform"><b>Your review</b><div class="stars">${stars(mine.rating)}</div>${mine.text ? `<p>${esc(mine.text)}</p>` : ""}<p class="muted" style="font-size:13px">Reviews can be changed only within 1 hour of posting, so this one is now final. · மதிப்புரையை பதிவிட்ட 1 மணி நேரத்துக்குள் மட்டுமே மாற்றலாம்.</p></div>`; return; }
   box.innerHTML = `<div class="rform"><b>${mine ? "Your review" : "Write a review"}</b>
@@ -975,7 +982,7 @@ function drawLines(first) {
     + (d && need > 0 ? `<div class="nudge">Add ${money(need)} more for free delivery.</div>` : "")
     + `<div class="sum"><div><span>Subtotal</span><span>${money(s)}</span></div><div><span>Shipping</span><span>${d ? money(d) : "Free"}</span></div><div class="t"><span>Total</span><span>${money(total)}</span></div></div>`;
   if (!state.user) {
-    $("checkout").innerHTML = `<div class="loginbox"><h3>Log in to place your order · ஆர்டர் செய்ய உள்நுழையவும்</h3><p>Please log in with Google to continue. It keeps your order safe and lets you track it in My Account.</p><button class="gbtn" data-act="login"><b style="color:#4285f4;font-size:18px">G</b> Continue with Google</button><p class="muted">Your cart stays saved while you log in.</p></div>`;
+    $("checkout").innerHTML = `<div class="loginbox"><h3>Log in to place your order · ஆர்டர் செய்ய உள்நுழையவும்</h3><p>Please log in to continue. It keeps your order safe and lets you track it in My Account.</p>${authBox()}<p class="muted">Your cart stays saved while you log in.</p></div>`;
     return;
   }
   if (first || !$("form")) {
@@ -1124,6 +1131,45 @@ if (auth) onAuthStateChanged(auth, async u => {
     else if (state.mode === "cart") { if ($("form")) Object.assign(saved, {name: $("cname").value, phone: $("cphone").value, addr: $("caddr").value, pin: $("cpin").value, town: $("ctown")?.value, state: $("cstate")?.value}); drawLines(true); }
   }
 });
+
+/* ---------- email + password login (Google login stays) ---------- */
+const GSVG = '<b style="color:#4285f4;font-size:18px">G</b>';
+const pwUser = u => !!u && !u.emailVerified && (u.providerData || []).some(p => p.providerId === "password");
+state.authMode = "login"; state.authEmail = ""; state.authName = ""; state.authPass = ""; state.authMsg = ""; let authFails = 0, authLock = 0;
+function authBox() {
+  const m = state.authMode, em = esc(state.authEmail || "");
+  const msg = state.authMsg ? `<p class="authmsg" role="alert">${esc(state.authMsg)}</p>` : "";
+  const tabs = `<div class="authtabs"><button type="button" data-act="authmode" data-m="login" class="${m === "login" ? "on" : ""}">Log in</button><button type="button" data-act="authmode" data-m="signup" class="${m === "signup" ? "on" : ""}">Create account</button></div>`;
+  let form;
+  if (m === "reset") form = `<p class="muted" style="font-size:14px;margin:8px 0">Type your email. We will send you a link to set a new password.</p><input class="ae" type="email" data-f="mail" autocomplete="email" inputmode="email" maxlength="100" placeholder="Email" value="${em}"><button type="button" class="aebtn" data-act="emreset">Send reset link</button><button type="button" class="aelink" data-act="authmode" data-m="login">Back to log in</button>`;
+  else form = `${m === "signup" ? `<input class="ae" type="text" data-f="name" autocomplete="name" maxlength="40" placeholder="Your name" value="${esc(state.authName || "")}">` : ""}<input class="ae" type="email" data-f="mail" autocomplete="email" inputmode="email" maxlength="100" placeholder="Email" value="${em}"><input class="ae" type="password" data-f="pass" autocomplete="${m === "signup" ? "new-password" : "current-password"}" maxlength="64" placeholder="Password${m === "signup" ? " (8 or more, letters and a number)" : ""}" value="${esc(state.authPass || "")}"><label class="aeshow"><input type="checkbox" data-act="emshow"> Show password</label><button type="button" class="aebtn" data-act="${m === "signup" ? "emsignup" : "emlogin"}">${m === "signup" ? "Create account" : "Log in"}</button>${m === "login" ? '<button type="button" class="aelink" data-act="authmode" data-m="reset">Forgot password?</button>' : '<p class="muted" style="font-size:12px;margin:8px 0 0">We will email you a link to confirm your address. Your password is kept safely by Google Firebase. We never see it.</p>'}`;
+  return `<div class="authbox"><button class="gbtn" data-act="login">${GSVG} Continue with Google</button><div class="author"><span>or use your email</span></div>${m === "reset" ? "" : tabs}${form}${msg}</div>`;
+}
+function authRedraw(el) { const box = el.closest(".authbox"); if (!box) return; const t = document.createElement("div"); t.innerHTML = authBox(); box.replaceWith(t.firstElementChild); }
+const authVals = el => { const box = el.closest(".authbox"), g = k => (box.querySelector('[data-f="' + k + '"]')?.value || "").trim(); return {name: g("name"), mail: g("mail"), pass: box.querySelector('[data-f="pass"]')?.value || ""}; };
+const mailOk = v => /^[^\s@]{1,64}@[^\s@]+\.[^\s@]{2,}$/.test(v) && v.length <= 100;
+const passOk = v => v.length >= 8 && v.length <= 64 && /[A-Za-z]/.test(v) && /\d/.test(v);
+const authErr = c => ({"auth/email-already-in-use": "This email already has an account. Please log in, or use Forgot password.", "auth/invalid-email": "Please type a correct email.", "auth/weak-password": "Please choose a stronger password.", "auth/too-many-requests": "Too many tries. Please wait a few minutes and try again.", "auth/network-request-failed": "No internet. Please try again."})[c] || "Wrong email or password.";
+function authSay(el, t) { state.authMsg = t; authRedraw(el); }
+async function emAuth(el, kind) {
+  if (!auth) return toast("Shop setup is not finished.");
+  const v = authVals(el); state.authEmail = v.mail; state.authName = v.name; state.authPass = v.pass;
+  if (Date.now() < authLock) return authSay(el, "Please wait a minute before trying again.");
+  if (!mailOk(v.mail)) return authSay(el, "Please type a correct email.");
+  if (v.mail.toLowerCase() === ADMIN_EMAIL.toLowerCase()) return authSay(el, "Please use another email.");
+  if (kind === "reset") { try { await sendPasswordResetEmail(auth, v.mail); } catch (e) { if (e.code === "auth/too-many-requests") return authSay(el, authErr(e.code)); } state.authMode = "login"; return authSay(el, "If this email has an account, a reset link is on its way. Check your inbox and spam."); }
+  if (kind === "signup") {
+    if (!/^[A-Za-z\u0B80-\u0BFF .'-]{2,40}$/.test(v.name)) return authSay(el, "Please type your name (2 to 40 letters).");
+    if (!passOk(v.pass)) return authSay(el, "Password must be 8 to 64 characters with letters and a number.");
+    try { store.set("loginAt", Date.now()); const c = await createUserWithEmailAndPassword(auth, v.mail, v.pass); try { await updateProfile(c.user, {displayName: v.name}); } catch (e) {} try { await sendEmailVerification(c.user); } catch (e) {} state.authMsg = ""; state.authName = ""; state.authPass = ""; toast("Account created. Please check your email."); try { await c.user.reload(); } catch (e) {} state.user = auth.currentUser; updateAcct(); if (state.pd) drawPdForm(); if ($("overlay").style.display === "block") { if (state.mode === "account") drawAccount(); else if (state.mode === "cart") drawLines(true); } }
+    catch (e) { authSay(document.querySelector(".authbox") || el, authErr(e.code)); }
+    return;
+  }
+  if (!v.pass) return authSay(el, "Please type your password.");
+  try { store.set("loginAt", Date.now()); await signInWithEmailAndPassword(auth, v.mail, v.pass); authFails = 0; state.authMsg = ""; state.authPass = ""; toast("Logged in"); }
+  catch (e) { authFails++; if (authFails >= 5) { authLock = Date.now() + 60000; authFails = 0; } authSay(el, authErr(e.code)); }
+}
+function verifyBox() { const u = state.user; return `<div class="loginbox"><h3>Please confirm your email</h3><p>We sent a link to <b>${esc(u.email || "")}</b>. Open it, then press the button below. This keeps your orders safe.</p><button class="aebtn" data-act="emcheck">I have confirmed my email</button><button class="aelink" data-act="emresend">Send the email again</button><p class="authmsg" id="vmsg" role="status"></p></div>`; }
 async function login() {
   if (!auth) return toast("Shop setup is not finished.");
   try { { const gp = new GoogleAuthProvider(); gp.setCustomParameters({prompt: "select_account"}); store.set("loginAt", Date.now()); await signInWithPopup(auth, gp); } toast("Logged in"); }
@@ -1149,9 +1195,10 @@ async function cancelOrder(id) {
 async function drawAccount() {
   $("dTitle").textContent = "My Account";
   if (!state.user) {
-    $("dBody").innerHTML = `<p style="line-height:1.6;color:#555">Log in to place orders and to see and track your past orders.</p><button class="gbtn" data-act="login"><b style="color:#4285f4;font-size:18px">G</b> Continue with Google</button>`;
+    $("dBody").innerHTML = `<p style="line-height:1.6;color:#555">Log in to place orders and to see and track your past orders.</p>${authBox()}`;
     return;
   }
+  if (pwUser(state.user)) { $("dBody").innerHTML = verifyBox(); return; }
   const u = state.user;
   $("dBody").innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 2px"><p style="margin:0;min-width:0"><b>${esc(u.displayName || "Welcome")}</b><br><span class="muted" style="word-break:break-all">${esc(u.email || "")}</span></p><button data-act="logout" style="flex:none;padding:8px 14px;border-radius:20px;border:1px solid var(--line,#c9a45c);background:#fff;color:#5b0f26;font-weight:700;cursor:pointer">Log out</button></div><h3>My orders · என் ஆர்டர்கள்</h3><div id="myOrders" class="muted" style="padding:10px 0">Loading…</div><p style="margin:14px 0 6px"><button class="lk" data-act="privtoggle" aria-expanded="false" style="background:none;border:0;padding:0;color:#5b0f26;text-decoration:underline;cursor:pointer">Privacy choices</button></p><div id="privBox" hidden>${privForm(state.consent || {})}<button class="wide" data-act="savepriv">Save my choices</button></div><p style="margin:10px 0"><button class="lk" data-act="delhist" style="background:none;border:0;padding:0;color:#5b0f26;text-decoration:underline;cursor:pointer">Delete my viewing history</button> · <button class="lk" data-act="info" data-k="privacy" style="background:none;border:0;padding:0;color:#5b0f26;text-decoration:underline;cursor:pointer">Privacy policy</button></p>`;
   try {
@@ -1231,6 +1278,7 @@ async function place() {
   if (!ORDERS_OPEN) { toast("Online ordering opens soon."); return; }
   const items = cartItems(); if (!items.length) return;
   if (!state.user) { toast("Please log in to place your order"); return login(); }
+  if (pwUser(state.user)) { toast("Please confirm your email first"); state.mode = "account"; drawAccount(); return; }
   const v = validate(); if (!v) return;
   if (!db) return toast("Shop setup is not finished.");
   const mode = document.querySelector('input[name="pay"]:checked').value;
@@ -1322,6 +1370,13 @@ document.addEventListener("click", e => {
     case "stopcount": { const off = !countingOff(); store.set("noCount", off); toast(off ? "We will not count your visits on this device." : "Visit counting is on again."); break; }
     case "noticeok": store.set("noticeOk", true); $("nbar")?.remove(); break;
     case "login": login(); break;
+    case "authmode": { const v = authVals(t); state.authEmail = v.mail; state.authMode = t.dataset.m; state.authMsg = ""; if (t.dataset.m === "reset") state.authPass = ""; authRedraw(t); } break;
+    case "emlogin": emAuth(t, "login"); break;
+    case "emsignup": emAuth(t, "signup"); break;
+    case "emreset": emAuth(t, "reset"); break;
+    case "emshow": { const p = t.closest(".authbox").querySelector('[data-f="pass"]'); if (p) p.type = t.checked ? "text" : "password"; } break;
+    case "emresend": if (auth.currentUser) sendEmailVerification(auth.currentUser).then(() => { const m = $("vmsg"); if (m) m.textContent = "Sent again. Please check your inbox and spam."; }).catch(() => { const m = $("vmsg"); if (m) m.textContent = "Please wait a minute and try again."; }); break;
+    case "emcheck": if (auth.currentUser) auth.currentUser.reload().then(() => auth.currentUser.getIdToken(true)).then(() => { state.user = auth.currentUser; if (state.user.emailVerified) { toast("Email confirmed"); updateAcct(); if (state.pd) drawPdForm(); if ($("overlay").style.display === "block") { if (state.mode === "account") drawAccount(); else if (state.mode === "cart") drawLines(true); } } else { const m = $("vmsg"); if (m) m.textContent = "Not confirmed yet. Please open the link in the email first."; } }).catch(() => {}); break;
     case "logout": signOut(auth).then(() => { toast("Logged out"); closeDrawer(); }); break;
     case "wishlist": openDrawer("wish"); break;
     case "close": case "overlay": closeDrawer(); break;
