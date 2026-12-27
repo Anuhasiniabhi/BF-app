@@ -301,6 +301,7 @@ body.pdo .helpfab,body.pdo .float{z-index:46!important}body.pdo .botbub,body.pdo
 .pdrow{display:flex;align-items:center;gap:10px;margin-top:8px}.pdrow .pdth{margin-top:0;flex:1;min-width:0}.pdrow .pdth:empty{display:block}.pdtools{display:flex;gap:8px;margin-left:auto;flex:none}.pdtools .pdshare,.pdtools .pdheart{position:static;top:auto;left:auto;width:44px;height:44px;border-radius:50%}
 @media(max-width:850px){body.pdo #waFloat{bottom:76px!important;left:10px!important}body.pdo .helpfab{bottom:78px!important}body.pdo .float{bottom:132px!important}}
 body.pdo .float,body.pdo #waFloat{display:none!important}
+.pdarr{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:40px;height:40px;border-radius:50%;border:0;background:#fffdf8e6;color:#5b0f26;font:bold 28px/1 Arial;display:grid;place-items:center;padding:0 0 3px;box-shadow:0 1px 6px #0005;cursor:pointer}.pdarr.l{left:8px}.pdarr.r{right:8px}.pdcnt{position:absolute;bottom:10px;right:12px;z-index:3;background:#000a;color:#fff;font-size:12px;border-radius:99px;padding:2px 10px}
 </style>
 <script async src="https://checkout.razorpay.com/v1/checkout.js"></script>
 <script type="application/ld+json" id="ldProduct">{"@context":"https://schema.org","@type":"Product","name":"Layered Gold chain with Pearls and Clover Charms","description":"Two gold chains layered into one chain, with pearl-look beads, gold clover charms and a white clover centre piece. You get a full layered look in a single piece. Adjustable length for an easy fit. A cute and festive gift.","category":"Chains","brand":{"@type":"Brand","name":"Bhagavan Imitation and Gifts"},"offers":{"@type":"Offer","url":"https://bhagavanstore.in/p/4AUTsYrK1aRyxoilRTHn","priceCurrency":"INR","price":"240","availability":"https://schema.org/InStock","seller":{"@type":"Organization","name":"Bhagavan Imitation and Gifts"}}}</script></head><body>
@@ -733,7 +734,12 @@ function recHtml(p) {
   return pick.length ? `<section class="rec"><h2>You may also like</h2><div class="products">${pick.map(card).join("")}</div></section>` : "";
 }
 const GAL = {};
-function setMainImg(src) { const im = document.querySelector("#pdBody .pdimg img[data-act=zoom]"); if (im && src) { im.src = src; im.dataset.src = src; } document.querySelectorAll("#pdth img").forEach(t => t.classList.toggle("on", t.dataset.s === src)); }
+let PDALL = [];
+function pdStep(dir) { const im = document.querySelector("#pdBody .pdimg img[data-act=zoom]"); if (!im || PDALL.length < 2) return; let i = PDALL.indexOf(im.dataset.src); if (i < 0) i = 0; setMainImg(PDALL[(i + dir + PDALL.length) % PDALL.length]); }
+let swX = 0, swY = 0;
+document.addEventListener("touchstart", e => { if (e.target.closest && e.target.closest("#pdBody .pdimg")) { swX = e.touches[0].clientX; swY = e.touches[0].clientY; } else swX = 0; }, {passive: true});
+document.addEventListener("touchend", e => { if (!swX) return; const t = e.changedTouches[0], dx = t.clientX - swX, dy = t.clientY - swY; swX = 0; if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5) pdStep(dx < 0 ? 1 : -1); }, {passive: true});
+function setMainImg(src) { const im = document.querySelector("#pdBody .pdimg img[data-act=zoom]"); if (im && src) { im.src = src; im.dataset.src = src; } document.querySelectorAll("#pdth img").forEach(t => t.classList.toggle("on", t.dataset.s === src));  const cn = $("pdcnt"); if (cn && PDALL.length > 1) { const n = PDALL.indexOf(src); cn.textContent = (n < 0 ? 1 : n + 1) + " / " + PDALL.length; } }
 async function loadGal(p) {
   if (!(p.gn > 0)) return;
   try {
@@ -741,6 +747,8 @@ async function loadGal(p) {
     if (state.pd !== p.id || !GAL[p.id].length) return;
     const all = [p.image, ...GAL[p.id]].filter(Boolean);
     $("pdth").innerHTML = all.map((d, i) => `<img src="${esc(d)}" data-act="thumb" data-s="${esc(d)}" alt="${esc(p.name)} - photo ${i + 1}">`).join("");
+    PDALL = all;
+    const bx = document.querySelector("#pdBody .pdimg"); if (bx && !bx.querySelector(".pdarr")) bx.insertAdjacentHTML("beforeend", '<button class="pdarr l" data-act="pdprev" aria-label="Previous photo">&lsaquo;</button><button class="pdarr r" data-act="pdnext" aria-label="Next photo">&rsaquo;</button><span class="pdcnt" id="pdcnt"></span>');
     const c = colorOf(p.id), k = c && p.cmap && p.cmap[c]; if (k && GAL[p.id][k - 1]) setMainImg(GAL[p.id][k - 1]); else setMainImg(p.image);
   } catch (e) {}
 }
@@ -1329,6 +1337,8 @@ document.addEventListener("click", e => {
     case "banner": { const c = t.dataset.cat || bannerCat(t.dataset.kw); if (c) pickCat(c); else nav("/all"); break; }
     case "slide": $("slides").scrollTo({left: Number(t.dataset.i) * $("slides").clientWidth, behavior: "smooth"}); break;
     case "open": openPd(id); break;
+    case "pdprev": pdStep(-1); break;
+    case "pdnext": pdStep(1); break;
     case "zoom": openZoom(t.dataset.src); break;
     case "zoomclose": closeZoom(); break;
     case "zoomimg": zoomToggle(e); break;
