@@ -312,6 +312,8 @@ body.pdo .float,body.pdo #waFloat{display:none!important}
 .pdarr{display:none!important}
 .product{transition:transform .15s}
 .product:hover,.product:active{transform:translateY(-2px)}
+.glabel{text-align:center;font-size:13px;color:#777;margin-top:10px}
+.gbtn{width:48px;height:48px;padding:0;margin:6px auto 0}
 </style>
 <script async src="https://checkout.razorpay.com/v1/checkout.js"></script>
 <script type="application/ld+json" id="ldProduct">{"@context":"https://schema.org","@type":"Product","name":"Gold Necklace with Sparkling Flower Charm","description":"A smooth flat gold chain with two sparkling charms: a round clear stone and a flower made of clear petal stones. The shine catches the light beautifully, perfect for parties and special days. Adjustable length with a secure lobster clasp. A pretty gift for birthdays and festivals.","category":"Chains","brand":{"@type":"Brand","name":"Bhagavan Imitation and Gifts"},"offers":{"@type":"Offer","url":"https://bhagavanstore.in/p/sL0e2BPowAs5c3xzKcRD","priceCurrency":"INR","price":"260","availability":"https://schema.org/InStock","seller":{"@type":"Organization","name":"Bhagavan Imitation and Gifts"}}}</script></head><body>
@@ -404,7 +406,7 @@ body.pdo .float,body.pdo #waFloat{display:none!important}
 const ORDERS_OPEN = true;
 if (!ORDERS_OPEN) { document.body.classList.add("viewonly"); const vb = document.getElementById("vbanner"); if (vb) vb.hidden = false; }
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {initializeFirestore, persistentLocalCache, persistentSingleTabManager, CACHE_SIZE_UNLIMITED, collection, onSnapshot, addDoc, updateDoc, setDoc, deleteDoc, doc, serverTimestamp, query, where, getDocs, getDoc, increment} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {initializeFirestore, persistentLocalCache, persistentSingleTabManager, CACHE_SIZE_UNLIMITED, collection, onSnapshot, addDoc, updateDoc, setDoc, deleteDoc, doc, serverTimestamp, query, where, getDocs, getDoc, increment, writeBatch} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import {getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendEmailVerification, sendPasswordResetEmail, updateProfile} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 /* ===== EDIT THIS SECTION ===== */
@@ -1146,7 +1148,7 @@ function authBox() {
   let form;
   if (m === "reset") form = `<p class="muted" style="font-size:14px;margin:8px 0">Type your email. We will send you a link to set a new password.</p><input class="ae" type="email" data-f="mail" autocomplete="email" inputmode="email" maxlength="100" placeholder="Email" value="${em}"><button type="button" class="aebtn" data-act="emreset">Send reset link</button><button type="button" class="aelink" data-act="authmode" data-m="login">Back to log in</button>`;
   else form = `${m === "signup" ? `<input class="ae" type="text" data-f="name" autocomplete="name" maxlength="40" placeholder="Your name" value="${esc(state.authName || "")}">` : ""}<input class="ae" type="email" data-f="mail" autocomplete="email" inputmode="email" maxlength="100" placeholder="Email" value="${em}"><input class="ae" type="password" data-f="pass" autocomplete="${m === "signup" ? "new-password" : "current-password"}" maxlength="64" placeholder="Password${m === "signup" ? " (8 or more, letters and a number)" : ""}" value="${esc(state.authPass || "")}"><label class="aeshow"><input type="checkbox" data-act="emshow"> Show password</label><button type="button" class="aebtn" data-act="${m === "signup" ? "emsignup" : "emlogin"}">${m === "signup" ? "Create account" : "Log in"}</button>${m === "login" ? '<button type="button" class="aelink" data-act="authmode" data-m="reset">Forgot password?</button>' : '<p class="muted" style="font-size:12px;margin:8px 0 0">We will email you a link to confirm your address. Your password is kept safely by Google Firebase. We never see it.</p>'}`;
-  return `<div class="authbox"><button class="gbtn" data-act="login">${GSVG} Continue with Google</button><div class="author"><span>or use your email</span></div>${m === "reset" ? "" : tabs}${form}${msg}</div>`;
+  return `<div class="authbox"><div class="glabel">Continue with</div><button class="gbtn" data-act="login" aria-label="Continue with Google">${GSVG}</button><div class="author"><span>or use your email</span></div>${m === "reset" ? "" : tabs}${form}${msg}</div>`;
 }
 function authRedraw(el) { const box = el.closest(".authbox"); if (!box) return; const t = document.createElement("div"); t.innerHTML = authBox(); box.replaceWith(t.firstElementChild); }
 const authVals = el => { const box = el.closest(".authbox"), g = k => (box.querySelector('[data-f="' + k + '"]')?.value || "").trim(); return {name: g("name"), mail: g("mail"), pass: box.querySelector('[data-f="pass"]')?.value || ""}; };
@@ -1290,6 +1292,7 @@ async function place() {
     utr = ($("cutr")?.value || "").replace(/\s+/g, "");
     const hasShot = !!$("cshot")?.files?.[0];
     if (utr ? !/^\d{12}$/.test(utr) : !hasShot) { const f = $("cutr")?.closest(".f"); f?.classList.add("bad"); f?.scrollIntoView({block: "center", behavior: "smooth"}); return toast(utr ? "The UPI transaction number must be 12 digits." : "Please pay first, then enter the 12 digit UPI transaction number or add a screenshot of your payment."); }
+    if (utr) { try { if ((await getDoc(doc(db, "utrs", utr))).exists()) { const f = $("cutr")?.closest(".f"); f?.classList.add("bad"); f?.scrollIntoView({block: "center", behavior: "smooth"}); return toast("This UPI transaction number has already been used for another order. Please check it, or add a screenshot instead."); } } catch (e0) {} }
   }
   if (!state.consent?.trackOk) savePriv({trackOk: true, msgOk: true, msgPhone: v.phone});
   store.set("customer", {name: v.name, phone: v.phone, addr: v.addr, pin: v.pin, town: v.town, state: v.state});
@@ -1303,10 +1306,19 @@ async function place() {
   const key = state.user.uid + "|" + total + "|" + items.map(i => i.id + ":" + i.qty + ":" + (i.color || "")).join(",");
   let pend = store.get("pend", {}); if (pend.key !== key) { pend = {key, id: doc(collection(db, "orders")).id}; store.set("pend", pend); }
   let dup = false;
-  try { await setDoc(doc(db, "orders", pend.id), order); ref = {id: pend.id}; }
-  catch (e) {
+  try {
+    const bw = writeBatch(db);
+    bw.set(doc(db, "orders", pend.id), order);
+    if (order.utr) bw.set(doc(db, "utrs", order.utr), {uid: state.user.uid, createdAt: serverTimestamp()});
+    await bw.commit();
+    ref = {id: pend.id};
+  } catch (e) {
     try { if ((await getDoc(doc(db, "orders", pend.id))).exists()) { ref = {id: pend.id}; dup = true; } } catch (e2) {}
-    if (!ref) { reset(); return toast("Could not place the order. Please try again."); }
+    if (!ref) {
+      reset();
+      if (order.utr) { try { if ((await getDoc(doc(db, "utrs", order.utr))).exists()) { const f = $("cutr")?.closest(".f"); f?.classList.add("bad"); return toast("This UPI transaction number has already been used for another order. Please check it, or add a screenshot instead."); } } catch (e3) {} }
+      return toast("Could not place the order. Please try again.");
+    }
   }
   const finish = () => { store.set("pend", {}); state.cart = {}; store.set("cart", {}); updateBadges(); render(); };
   if (mode === "cod") { if (!dup) { notifyOrder(order, ref.id, "Cash on delivery"); waConfirm(ref.id); } finish(); return showDone(order, "Payment: Cash on delivery", "You will pay on delivery"); }
@@ -1341,7 +1353,7 @@ function pinLookup(v) {
 /* digits only in phone and pincode, letters only in name */
 document.addEventListener("input", e => {
   const t = e.target;
-  if (t.id === "cphone") { let d = t.value.replace(/\D/g, ""); if (d.length === 12 && d.startsWith("91")) d = d.slice(2); else if (d.length === 11 && d.startsWith("0")) d = d.slice(1); t.value = d.slice(0, 10); }
+  if (t.id === "cphone" || t.id === "nphone" || t.id === "pcPhone") { let d = t.value.replace(/\D/g, ""); if (d.length === 12 && d.startsWith("91")) d = d.slice(2); else if (d.length === 11 && d.startsWith("0")) d = d.slice(1); t.value = d.slice(0, 10); }
   else if (t.id === "cpin") { t.value = t.value.replace(/\D/g, "").slice(0, 6); pinLookup(t.value); }
   else if (t.id === "cname") t.value = t.value.replace(/[0-9_@#$%^&*()+=\[\]{}<>\\|/~`!?;:,"]/g, "");
   if (["cname", "cphone", "caddr", "ctown", "cstate", "cpin"].includes(t.id)) t.closest(".f")?.classList.remove("bad");
