@@ -300,6 +300,7 @@ body.pdo .helpfab,body.pdo .float{z-index:46!important}body.pdo .botbub,body.pdo
 @media(max-width:700px){#grid.hscroll{display:flex;overflow-x:auto;gap:12px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;padding-bottom:10px}#grid.hscroll .product{flex:0 0 62%;max-width:62%;scroll-snap-align:start}#grid.hscroll .product .pic{height:170px}}
 .pdrow{display:flex;align-items:center;gap:10px;margin-top:8px}.pdrow .pdth{margin-top:0;flex:1;min-width:0}.pdrow .pdth:empty{display:block}.pdtools{display:flex;gap:8px;margin-left:auto;flex:none}.pdtools .pdshare,.pdtools .pdheart{position:static;top:auto;left:auto;width:44px;height:44px;border-radius:50%}
 @media(max-width:850px){body.pdo #waFloat{bottom:76px!important;left:10px!important}body.pdo .helpfab{bottom:78px!important}body.pdo .float{bottom:132px!important}}
+body.pdo .float,body.pdo #waFloat{display:none!important}
 </style>
 <script async src="https://checkout.razorpay.com/v1/checkout.js"></script>
 <script type="application/ld+json" id="ldProduct">{"@context":"https://schema.org","@type":"Product","name":"Gold with Two Clear Stone Drops","description":"A gold chain with a sliding bead and two clear rectangular stones that hang down in a graceful drop. Sparkly and stylish, it brings a bright touch to your party look. Adjustable length with a lobster clasp. A gorgeous gift for her.","category":"Chains","brand":{"@type":"Brand","name":"Bhagavan Imitation and Gifts"},"offers":{"@type":"Offer","url":"https://bhagavanstore.in/p/xKk6QEJ6BbTJtA7hAUPK","priceCurrency":"INR","price":"290","availability":"https://schema.org/InStock","seller":{"@type":"Organization","name":"Bhagavan Imitation and Gifts"}}}</script></head><body>
@@ -781,6 +782,7 @@ function zoomToggle(e) {
   img.style.width = on ? Math.round(Math.min(box.clientWidth * 3, Math.max(box.clientWidth * 1.6, img.naturalWidth))) + "px" : "";
   if (on) { const r = img.getBoundingClientRect(), fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height; requestAnimationFrame(() => { box.scrollLeft = fx * img.clientWidth - box.clientWidth / 2; box.scrollTop = fy * img.clientHeight - box.clientHeight / 2; }); }
 }
+document.addEventListener("click", e => { const c = e.target.classList; if (c && (c.contains("zs") || c.contains("zoomv"))) closeZoom(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape") { closeZoom(); const bar = document.querySelector(".pdtop.srch"); if (bar) bar.classList.remove("srch"); } });
 const hoverZoom = matchMedia("(hover:hover) and (min-width:851px)");
 function lensOff() { document.querySelectorAll(".zlens,.zpane").forEach(x => x.remove()); }
