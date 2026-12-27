@@ -618,7 +618,7 @@ function render() {
   if (!state.loaded) return;
   let l = visible();
   const home = state.view === "home" && !$("filter").value.trim(), full = l.length;
-  const PG = 12, HPG = 8, inCat = !!state.cat && !home && !state.offers, pages = Math.max(1, Math.ceil(full / PG));
+  const PG = 24, HPG = 8, inCat = !!state.cat && !home && !state.offers, pages = Math.max(1, Math.ceil(full / PG));
   if (state.pkey !== state.cat) { state.pkey = state.cat; state.hpage = 1; }
   if (!state.hpage || state.hpage > pages) state.hpage = 1;
   if (home) l = [...l].sort((x, y) => (Number(y.sold) || 0) - (Number(x.sold) || 0)).slice(0, HPG); else if (inCat) l = l.slice((state.hpage - 1) * PG, state.hpage * PG);
