@@ -1162,39 +1162,69 @@ if (auth) onAuthStateChanged(auth, async u => {
 
 /* ---------- email + password login (Google login stays) ---------- */
 const GSVG = '<svg width="18" height="18" viewBox="0 0 18 18" style="vertical-align:middle"><path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92c1.7-1.57 2.68-3.88 2.68-6.62z"/><path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.92-2.26c-.8.54-1.84.86-3.04.86-2.34 0-4.32-1.58-5.03-3.71H.96v2.33A9 9 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.97 10.71A5.4 5.4 0 0 1 3.68 9c0-.59.1-1.17.28-1.71V4.96H.96A9 9 0 0 0 0 9c0 1.45.35 2.83.96 4.04l3.01-2.33z"/><path fill="#EA4335" d="M9 3.58c1.32 0 2.51.46 3.44 1.35l2.6-2.6C13.46.89 11.43 0 9 0A9 9 0 0 0 .96 4.96l3.01 2.33C4.68 5.16 6.66 3.58 9 3.58z"/></svg>';
-const pwUser = u => !!u && !u.emailVerified && (u.providerData || []).some(p => p.providerId === "password");
-state.authMode = "login"; state.authEmail = ""; state.authName = ""; state.authPass = ""; state.authMsg = ""; let authFails = 0, authLock = 0;
+const PHONE_AUTH_DOMAIN = "phone.bhagavanstore.in";   // not a real domain/email; only used to build a login id from a phone number
+const isPhoneAcct = u => !!u && typeof u.email === "string" && u.email.toLowerCase().endsWith("@" + PHONE_AUTH_DOMAIN);
+const pwUser = u => !!u && !u.emailVerified && !isPhoneAcct(u) && (u.providerData || []).some(p => p.providerId === "password");
+state.authMode = "login"; state.authKind = "email"; state.authEmail = ""; state.authName = ""; state.authPass = ""; state.authMsg = ""; let authFails = 0, authLock = 0;
 function authBox() {
-  const m = state.authMode, em = esc(state.authEmail || "");
+  const m = state.authMode, kind = state.authKind || "email", em = esc(state.authEmail || "");
   const msg = state.authMsg ? `<p class="authmsg" role="alert">${esc(state.authMsg)}</p>` : "";
   const tabs = `<div class="authtabs"><button type="button" data-act="authmode" data-m="login" class="${m === "login" ? "on" : ""}">Log in</button><button type="button" data-act="authmode" data-m="signup" class="${m === "signup" ? "on" : ""}">Create account</button></div>`;
+  const kindTabs = `<div class="authtabs authkind"><button type="button" data-act="authkind" data-k="email" class="${kind === "email" ? "on" : ""}">Email</button><button type="button" data-act="authkind" data-k="phone" class="${kind === "phone" ? "on" : ""}">Phone number</button></div>`;
   let form;
   if (m === "reset") form = `<p class="muted" style="font-size:14px;margin:8px 0">Type your email. We will send you a link to set a new password.</p><input class="ae" type="email" data-f="mail" autocomplete="email" inputmode="email" maxlength="100" placeholder="Email" value="${em}"><button type="button" class="aebtn" data-act="emreset">Send reset link</button><button type="button" class="aelink" data-act="authmode" data-m="login">Back to log in</button>`;
-  else form = `${m === "signup" ? `<input class="ae" type="text" data-f="name" autocomplete="name" maxlength="40" placeholder="Your name" value="${esc(state.authName || "")}">` : ""}<input class="ae" type="email" data-f="mail" autocomplete="email" inputmode="email" maxlength="100" placeholder="Email" value="${em}"><input class="ae" type="password" data-f="pass" autocomplete="${m === "signup" ? "new-password" : "current-password"}" maxlength="64" placeholder="Password${m === "signup" ? " (8 or more, letters and a number)" : ""}" value="${esc(state.authPass || "")}"><label class="aeshow"><input type="checkbox" data-act="emshow"> Show password</label><button type="button" class="aebtn" data-act="${m === "signup" ? "emsignup" : "emlogin"}">${m === "signup" ? "Create account" : "Log in"}</button>${m === "login" ? '<button type="button" class="aelink" data-act="authmode" data-m="reset">Forgot password?</button>' : '<p class="muted" style="font-size:12px;margin:8px 0 0">We will email you a link to confirm your address. Your password is kept safely by Google Firebase. We never see it.</p>'}`;
-  return `<div class="authbox"><div class="glabel">Continue with</div><button class="gbtn" data-act="login" aria-label="Continue with Google">${GSVG}</button><div class="author"><span>or use your email</span></div>${m === "reset" ? "" : tabs}${form}${msg}</div>`;
+  else {
+    const idField = kind === "phone"
+      ? `<input class="ae" id="authPhone" type="tel" data-f="mail" inputmode="numeric" autocomplete="tel-national" maxlength="10" placeholder="10 digit phone number" value="${em}">`
+      : `<input class="ae" type="email" data-f="mail" autocomplete="email" inputmode="email" maxlength="100" placeholder="Email" value="${em}">`;
+    const foot = kind === "phone"
+      ? (m === "login" ? '<p class="muted" style="font-size:12px;margin:8px 0 0">No reset link for phone login — if you forget your password, please contact the shop.</p>' : '<p class="muted" style="font-size:12px;margin:8px 0 0">Please remember your password. There is no reset link for phone login — you would need to contact the shop.</p>')
+      : (m === "login" ? '<button type="button" class="aelink" data-act="authmode" data-m="reset">Forgot password?</button>' : '<p class="muted" style="font-size:12px;margin:8px 0 0">We will email you a link to confirm your address. Your password is kept safely by Google Firebase. We never see it.</p>');
+    form = `${m === "signup" ? `<input class="ae" type="text" data-f="name" autocomplete="name" maxlength="40" placeholder="Your name" value="${esc(state.authName || "")}">` : ""}${idField}<input class="ae" type="password" data-f="pass" autocomplete="${m === "signup" ? "new-password" : "current-password"}" maxlength="64" placeholder="Password${m === "signup" ? " (8 or more, letters and a number)" : ""}" value="${esc(state.authPass || "")}"><label class="aeshow"><input type="checkbox" data-act="emshow"> Show password</label><button type="button" class="aebtn" data-act="${m === "signup" ? "emsignup" : "emlogin"}">${m === "signup" ? "Create account" : "Log in"}</button>${foot}`;
+  }
+  return `<div class="authbox"><div class="glabel">Continue with</div><button class="gbtn" data-act="login" aria-label="Continue with Google">${GSVG}</button><div class="author"><span>or use email / phone</span></div>${m === "reset" ? "" : kindTabs}${m === "reset" ? "" : tabs}${form}${msg}</div>`;
 }
 function authRedraw(el) { const box = el.closest(".authbox"); if (!box) return; const t = document.createElement("div"); t.innerHTML = authBox(); box.replaceWith(t.firstElementChild); }
 const authVals = el => { const box = el.closest(".authbox"), g = k => (box.querySelector('[data-f="' + k + '"]')?.value || "").trim(); return {name: g("name"), mail: g("mail"), pass: box.querySelector('[data-f="pass"]')?.value || ""}; };
 const mailOk = v => /^[^\s@]{1,64}@[^\s@]+\.[^\s@]{2,}$/.test(v) && v.length <= 100;
+const phoneOk = v => /^[0-9]{10}$/.test(v);
 const passOk = v => v.length >= 8 && v.length <= 64 && /[A-Za-z]/.test(v) && /\d/.test(v);
-const authErr = c => ({"auth/email-already-in-use": "This email already has an account. Please log in, or use Forgot password.", "auth/invalid-email": "Please type a correct email.", "auth/weak-password": "Please choose a stronger password.", "auth/too-many-requests": "Too many tries. Please wait a few minutes and try again.", "auth/network-request-failed": "No internet. Please try again."})[c] || "Wrong email or password.";
+const authErr = c => ({"auth/email-already-in-use": "This already has an account. Please log in, or use Forgot password.", "auth/invalid-email": "Please type a correct email.", "auth/weak-password": "Please choose a stronger password.", "auth/too-many-requests": "Too many tries. Please wait a few minutes and try again.", "auth/network-request-failed": "No internet. Please try again."})[c] || "Wrong login or password.";
 function authSay(el, t) { state.authMsg = t; authRedraw(el); }
 async function emAuth(el, kind) {
   if (!auth) return toast("Shop setup is not finished.");
-  const v = authVals(el); state.authEmail = v.mail; state.authName = v.name; state.authPass = v.pass;
+  const v = authVals(el); const authKind = state.authKind || "email";
+  state.authEmail = v.mail; state.authName = v.name; state.authPass = v.pass;
   if (Date.now() < authLock) return authSay(el, "Please wait a minute before trying again.");
-  if (!mailOk(v.mail)) return authSay(el, "Please type a correct email.");
-  if (v.mail.toLowerCase() === ADMIN_EMAIL.toLowerCase()) return authSay(el, "Please use another email.");
-  if (kind === "reset") { try { await sendPasswordResetEmail(auth, v.mail); } catch (e) { if (e.code === "auth/too-many-requests") return authSay(el, authErr(e.code)); } state.authMode = "login"; return authSay(el, "If this email has an account, a reset link is on its way. Check your inbox and spam."); }
+  let loginId;
+  if (authKind === "phone") {
+    if (!phoneOk(v.mail)) return authSay(el, "Please type a valid 10 digit phone number.");
+    loginId = v.mail + "@" + PHONE_AUTH_DOMAIN;
+  } else {
+    if (!mailOk(v.mail)) return authSay(el, "Please type a correct email.");
+    if (v.mail.toLowerCase() === ADMIN_EMAIL.toLowerCase()) return authSay(el, "Please use another email.");
+    loginId = v.mail;
+  }
+  if (kind === "reset") { try { await sendPasswordResetEmail(auth, loginId); } catch (e) { if (e.code === "auth/too-many-requests") return authSay(el, authErr(e.code)); } state.authMode = "login"; return authSay(el, "If this email has an account, a reset link is on its way. Check your inbox and spam."); }
   if (kind === "signup") {
     if (!/^[A-Za-z\u0B80-\u0BFF .'-]{2,40}$/.test(v.name)) return authSay(el, "Please type your name (2 to 40 letters).");
     if (!passOk(v.pass)) return authSay(el, "Password must be 8 to 64 characters with letters and a number.");
-    try { store.set("loginAt", Date.now()); const c = await createUserWithEmailAndPassword(auth, v.mail, v.pass); try { await updateProfile(c.user, {displayName: v.name}); } catch (e) {} try { await sendEmailVerification(c.user); } catch (e) {} state.authMsg = ""; state.authName = ""; state.authPass = ""; toast("Account created. Please check your email."); try { await c.user.reload(); } catch (e) {} state.user = auth.currentUser; updateAcct(); if (state.pd) drawPdForm(); if ($("overlay").style.display === "block") { if (state.mode === "account") drawAccount(); else if (state.mode === "cart") drawLines(true); } }
+    try {
+      store.set("loginAt", Date.now());
+      const c = await createUserWithEmailAndPassword(auth, loginId, v.pass);
+      try { await updateProfile(c.user, {displayName: v.name}); } catch (e) {}
+      if (authKind !== "phone") { try { await sendEmailVerification(c.user); } catch (e) {} }
+      state.authMsg = ""; state.authName = ""; state.authPass = "";
+      toast(authKind === "phone" ? "Account created" : "Account created. Please check your email.");
+      try { await c.user.reload(); } catch (e) {}
+      state.user = auth.currentUser; updateAcct(); if (state.pd) drawPdForm();
+      if ($("overlay").style.display === "block") { if (state.mode === "account") drawAccount(); else if (state.mode === "cart") drawLines(true); }
+    }
     catch (e) { authSay(document.querySelector(".authbox") || el, authErr(e.code)); }
     return;
   }
   if (!v.pass) return authSay(el, "Please type your password.");
-  try { store.set("loginAt", Date.now()); await signInWithEmailAndPassword(auth, v.mail, v.pass); authFails = 0; state.authMsg = ""; state.authPass = ""; toast("Logged in"); }
+  try { store.set("loginAt", Date.now()); await signInWithEmailAndPassword(auth, loginId, v.pass); authFails = 0; state.authMsg = ""; state.authPass = ""; toast("Logged in"); }
   catch (e) { authFails++; if (authFails >= 5) { authLock = Date.now() + 60000; authFails = 0; } authSay(el, authErr(e.code)); }
 }
 function verifyBox() { const u = state.user; return `<div class="loginbox"><h3>Please confirm your email</h3><p>We sent a link to <b>${esc(u.email || "")}</b>. Open it, then press the button below. This keeps your orders safe.</p><button class="aebtn" data-act="emcheck">I have confirmed my email</button><button class="aelink" data-act="emresend">Send the email again</button><p class="authmsg" id="vmsg" role="status"></p></div>`; }
@@ -1376,7 +1406,7 @@ function pinLookup(v) {
 /* digits only in phone and pincode, letters only in name */
 document.addEventListener("input", e => {
   const t = e.target;
-  if (t.id === "cphone" || t.id === "nphone" || t.id === "pcPhone") { let d = t.value.replace(/\D/g, ""); if (d.length === 12 && d.startsWith("91")) d = d.slice(2); else if (d.length === 11 && d.startsWith("0")) d = d.slice(1); t.value = d.slice(0, 10); }
+  if (t.id === "cphone" || t.id === "nphone" || t.id === "pcPhone" || t.id === "authPhone") { let d = t.value.replace(/\D/g, ""); if (d.length === 12 && d.startsWith("91")) d = d.slice(2); else if (d.length === 11 && d.startsWith("0")) d = d.slice(1); t.value = d.slice(0, 10); }
   else if (t.id === "cpin") { t.value = t.value.replace(/\D/g, "").slice(0, 6); pinLookup(t.value); }
   else if (t.id === "cname") t.value = t.value.replace(/[0-9_@#$%^&*()+=\[\]{}<>\\|/~`!?;:,"]/g, "");
   if (["cname", "cphone", "caddr", "ctown", "cstate", "cpin"].includes(t.id)) t.closest(".f")?.classList.remove("bad");
@@ -1409,6 +1439,7 @@ document.addEventListener("click", e => {
     case "noticeok": store.set("noticeOk", true); $("nbar")?.remove(); break;
     case "login": login(); break;
     case "authmode": { const v = authVals(t); state.authEmail = v.mail; state.authMode = t.dataset.m; state.authMsg = ""; if (t.dataset.m === "reset") state.authPass = ""; authRedraw(t); } break;
+    case "authkind": { state.authKind = t.dataset.k; state.authEmail = ""; state.authMsg = ""; authRedraw(t); } break;
     case "emlogin": emAuth(t, "login"); break;
     case "emsignup": emAuth(t, "signup"); break;
     case "emreset": emAuth(t, "reset"); break;
