@@ -297,7 +297,7 @@ body.v-cat #catStrip,body.v-cats #catStrip{display:none}
 .pdbtns .pdck,.pdtop .pdck{background:var(--gold)!important;color:#2a0511!important;border-color:#f3dcab!important}
 body.pdo .helpfab,body.pdo .float{z-index:46!important}body.pdo .botbub,body.pdo #botBub{z-index:42}
 .pager{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.pager{gap:6px}.pager button{min-width:32px;height:32px;padding:0 6px;border-radius:8px;border:1px solid var(--gold);background:#fff;color:var(--wine);font-weight:bold;font-size:14px;cursor:pointer}.pager button.on{background:var(--wine);color:#f3dcab;border-color:var(--wine)}.vall a.vlink{display:inline-block;margin-top:12px;color:var(--wine);font-size:14px;text-decoration:underline;background:none;padding:0;font-weight:normal}
-@media(max-width:700px){#grid.hscroll{display:flex;overflow-x:auto;gap:12px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;padding-bottom:10px}#grid.hscroll .product{flex:0 0 62%;max-width:62%;scroll-snap-align:start}#grid.hscroll .product .pic{height:170px}}
+@media(max-width:700px){#grid.hscroll{display:flex;overflow-x:auto;gap:9px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;padding-bottom:10px}#grid.hscroll .product{flex:0 0 46%;max-width:46%;scroll-snap-align:start}}
 .pdrow{display:flex;align-items:center;gap:10px;margin-top:8px}.pdrow .pdth{margin-top:0;flex:1;min-width:0}.pdrow .pdth:empty{display:block}.pdtools{display:flex;gap:8px;margin-left:auto;flex:none}.pdtools .pdshare,.pdtools .pdheart{position:static;top:auto;left:auto;width:44px;height:44px;border-radius:50%}
 @media(max-width:850px){body.pdo #waFloat{bottom:76px!important;left:10px!important}body.pdo .helpfab{bottom:78px!important}body.pdo .float{bottom:132px!important}}
 body.pdo .float,body.pdo #waFloat{display:none!important}
@@ -630,7 +630,7 @@ function render() {
   const par = catParent(state.cat), cr = [`<a href="/">Home</a>`];
   if (state.view !== "home") { cr.push(`<a href="/categories">Categories</a>`); if (par) cr.push(`<a href="/c/${encodeURIComponent(par)}">${esc(par)}</a>`); }
   $("crumb").innerHTML = state.view === "home" ? "" : cr.join(" / ");
-  $("grid").classList.toggle("hscroll", false);
+  $("grid").classList.toggle("hscroll", !!home);
   $("vall").hidden = !(inCat && full > PG);
   if (inCat && full > PG) $("vall").innerHTML = `<nav class="pager" aria-label="Pages">${state.hpage > 1 ? `<button data-act="hpage" data-n="${state.hpage - 1}" aria-label="Previous page">&lsaquo;</button>` : ""}${Array.from({length: pages}, (_, i) => `<button data-act="hpage" data-n="${i + 1}"${i + 1 === state.hpage ? ' class="on" aria-current="page"' : ""}>${i + 1}</button>`).join("")}${state.hpage < pages ? `<button data-act="hpage" data-n="${state.hpage + 1}" aria-label="Next page">&rsaquo;</button>` : ""}</nav>`;
   $("result").innerHTML = state.offers ? `${l.length} products · <span class="fnote"><button data-act="home">Clear</button></span>` : `${l.length} product${l.length === 1 ? "" : "s"}`;
