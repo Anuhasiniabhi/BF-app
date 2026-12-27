@@ -310,9 +310,8 @@ body.pdo .float,body.pdo #waFloat{display:none!important}
 .aelink{display:block;width:100%;background:none;border:0;color:var(--wine);text-decoration:underline;font-size:13px;margin-top:10px;cursor:pointer;padding:0}
 .authmsg{background:#fde8e8;color:#8a1f1f;border-radius:8px;padding:9px 11px;font-size:13px;margin-top:10px}
 .pdarr{display:none!important}
-.product .pic{overflow:hidden}
-.product .pic img{transition:transform .25s ease}
-.product:hover .pic img,.product:active .pic img{transform:scale(1.08)}
+.product{transition:transform .15s}
+.product:hover,.product:active{transform:translateY(-2px)}
 </style>
 <script async src="https://checkout.razorpay.com/v1/checkout.js"></script>
 <script type="application/ld+json" id="ldProduct">{"@context":"https://schema.org","@type":"Product","name":"PARROT RUBI NECLACE","description":"PARROT RUBI NECLACE","category":"NECLACE","brand":{"@type":"Brand","name":"Bhagavan Imitation and Gifts"},"offers":{"@type":"Offer","url":"https://bhagavanstore.in/p/m6NHhXRGvk4hhdm6o4cX","priceCurrency":"INR","price":"212","availability":"https://schema.org/InStock","seller":{"@type":"Organization","name":"Bhagavan Imitation and Gifts"}}}</script></head><body>
@@ -592,10 +591,10 @@ function card(p) {
       <div data-actions="${esc(p.id)}">${actions(p)}</div></div></div></article>`;
 }
 /* ---------- lazy loading: products appear 12 at a time as the customer scrolls ---------- */
-const LAZY = 12;
+const LAZY = 4;
 let lazyL = [], lazyN = 0, lazyKey = "", lazyIO = null;
 function lazyStart(l, home) {
-  const key = [state.view, state.cat, state.offers, $("filter").value.trim()].join("|");
+  const key = [state.view, state.cat, state.offers, state.hpage, $("filter").value.trim()].join("|");
   lazyL = l;
   lazyN = home ? l.length : Math.min(l.length, Math.max(LAZY, key === lazyKey ? lazyN : 0));
   lazyKey = key;
@@ -634,7 +633,7 @@ function render() {
   if (inCat && full > PG) $("vall").innerHTML = `<nav class="pager" aria-label="Pages">${state.hpage > 1 ? `<button data-act="hpage" data-n="${state.hpage - 1}" aria-label="Previous page">&lsaquo;</button>` : ""}${Array.from({length: pages}, (_, i) => `<button data-act="hpage" data-n="${i + 1}"${i + 1 === state.hpage ? ' class="on" aria-current="page"' : ""}>${i + 1}</button>`).join("")}${state.hpage < pages ? `<button data-act="hpage" data-n="${state.hpage + 1}" aria-label="Next page">&rsaquo;</button>` : ""}</nav>`;
   $("result").innerHTML = state.offers ? `${l.length} products · <span class="fnote"><button data-act="home">Clear</button></span>` : `${l.length} product${l.length === 1 ? "" : "s"}`;
   renderRecent();
-  $("grid").innerHTML = l.length ? lazyStart(l, home || inCat) : `<div class="msgbox"><h3>${state.products.length ? "No matching products" : "Products are coming soon"}</h3><p>${state.products.length ? "Try a different word or category." : "Owner: add products from admin.html."}</p></div>`;
+  $("grid").innerHTML = l.length ? lazyStart(l, home) : `<div class="msgbox"><h3>${state.products.length ? "No matching products" : "Products are coming soon"}</h3><p>${state.products.length ? "Try a different word or category." : "Owner: add products from admin.html."}</p></div>`;
 }
 const msg = (h, t) => { $("grid").innerHTML = `<div class="msgbox"><h3>${h}</h3><p>${t}</p></div>`; };
 function skeleton() { $("grid").innerHTML = Array.from({length: 8}, () => `<div class="product sk"><div class="pic"></div><i></i><i></i></div>`).join(""); }
