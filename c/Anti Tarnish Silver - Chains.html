@@ -493,7 +493,7 @@ let toastTimer;
 function toast(text) { const t = $("toast"); t.textContent = text; t.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2300); }
 
 /* ---------- categories, nav, filters ---------- */
-function catAll() { return state.categories.filter(c => c.name); }
+function catAll() { return state.categories.filter(c => c.name && !c.hidden); }
 function kids(name) { return catAll().filter(c => c.parent === name); }
 function catLabel(name) { const c = catAll().find(c => c.name === name); return c ? (c.label || c.name) : (name || ""); }
 function catParent(name) { const c = catAll().find(c => c.name === name); return c && c.parent ? c.parent : ""; }
