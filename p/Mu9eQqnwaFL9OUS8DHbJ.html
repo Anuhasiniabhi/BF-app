@@ -771,7 +771,21 @@ function pdStep(dir) { const im = document.querySelector("#pdBody .pdimg img[dat
 let swX = 0, swY = 0;
 document.addEventListener("touchstart", e => { if (e.target.closest && e.target.closest("#pdBody .pdimg")) { swX = e.touches[0].clientX; swY = e.touches[0].clientY; } else swX = 0; }, {passive: true});
 document.addEventListener("touchend", e => { if (!swX) return; const t = e.changedTouches[0], dx = t.clientX - swX, dy = t.clientY - swY; swX = 0; if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5) pdStep(dx < 0 ? 1 : -1); }, {passive: true});
-function setMainImg(src) { const im = document.querySelector("#pdBody .pdimg img[data-act=zoom]"); if (im && src) { im.src = src; im.dataset.src = src; } document.querySelectorAll("#pdth img").forEach(t => t.classList.toggle("on", t.dataset.s === src));  const cn = $("pdcnt"); if (cn && PDALL.length > 1) { const n = PDALL.indexOf(src); cn.textContent = (n < 0 ? 1 : n + 1) + " / " + PDALL.length; } }
+function setMainImg(src) {
+  const im = document.querySelector("#pdBody .pdimg img[data-act=zoom]"); if (im && src) { im.src = src; im.dataset.src = src; }
+  document.querySelectorAll("#pdth img").forEach(t => t.classList.toggle("on", t.dataset.s === src));
+  const cn = $("pdcnt"); if (cn && PDALL.length > 1) { const n = PDALL.indexOf(src); cn.textContent = (n < 0 ? 1 : n + 1) + " / " + PDALL.length; }
+  const pid = state.pd, p = pid && find(pid);
+  if (p && pcolors(p).length) {
+    const cs = pcolors(p).filter(c => { const k = p.cmap && p.cmap[c]; const s = (k && GAL[pid] && GAL[pid][k - 1]) || p.image; return s === src; });
+    if (cs.length === 1 && state.color[pid] !== cs[0]) {
+      state.color[pid] = cs[0]; store.set("color", state.color);
+      document.querySelectorAll("#pcol button").forEach(b => b.classList.toggle("on", b.dataset.c === cs[0]));
+      if ($("pcolSel")) $("pcolSel").textContent = cs[0];
+      if ($("lines") && state.mode === "cart") drawLines();
+    }
+  }
+}
 async function loadGal(p) {
   if (!(p.gn > 0)) return;
   try {
