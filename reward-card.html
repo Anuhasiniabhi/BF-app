@@ -198,20 +198,23 @@ function refreshHereBtn(giftClaimed, visits) {
   else { btn.disabled = false; btn.textContent = "I'm here — tick my visit"; note.textContent = "Tap this in store, after your bill is ₹200 or more. The shop will check and tick it."; }
 }
 
+const BOT_URL = "https://spring-resonance-9e92.anuhasini2005.workers.dev";   // same Worker the shop uses, for the shop-owner phone alert
 window.imHere = async () => {
   if (!curUser || !curData) return;
   if (curPending) return;
   const btn = $("hereBtn");
   btn.disabled = true; btn.textContent = "Sending…";
+  const name = curData.name || curUser.displayName || "Member";
   try {
     await setDoc(doc(db, "rewardRequests", curUser.uid), {
       uid: curUser.uid,
-      name: curData.name || curUser.displayName || "Member",
+      name,
       code: curData.code || "",
       status: "pending",
       createdAt: serverTimestamp()
     }, {merge: true});
     toast("Sent — the shop will check and tick your visit.");
+    curUser.getIdToken().then(idt => fetch(BOT_URL + "/notify-reward", {method: "POST", keepalive: true, headers: {"Content-Type": "application/json"}, body: JSON.stringify({idToken: idt, name})}).catch(() => {})).catch(() => {});
   } catch (e) {
     toast("Could not send. Please try again.");
     btn.disabled = false; btn.textContent = "I'm here — tick my visit";
