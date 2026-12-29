@@ -1,0 +1,246 @@
+<!doctype html>
+<!--
+  Bhagavan Reward Card — linked from the shop's Reward Card tab.
+  Customers sign in with the same account they use on the shop and see
+  their card: visits, gift status and their own referral code to share
+  with friends. They can tap "I'm here" to ask for a visit to be ticked;
+  you approve or deny it in admin after checking her bill was ₹200 or
+  more. Nothing on this page can be changed by the customer herself —
+  visits, gift and referral credit are all set by you in admin.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bhagavan Reward Card</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap');
+  :root{--wine:#5b0f26;--gold:#b88a44;--pink:#f6eddc;--ink:#2e1a20;--line:#e4d6ba;--paper:#fffdf8;--cream:#fbf6ea}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Poppins',Arial,sans-serif;color:var(--ink);background:var(--cream);display:flex;flex-direction:column;align-items:center;padding:24px 14px 60px;min-height:100vh}
+
+  .wrap{width:100%;max-width:460px}
+  .signin{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:28px 22px;text-align:center}
+  .signin h1{font-family:'Playfair Display',serif;color:var(--wine);font-size:22px;margin:0 0 10px}
+  .signin p{font-size:14px;color:#555;line-height:1.5;margin:0 0 18px}
+  .gbtn{display:inline-flex;align-items:center;gap:10px;background:#fff;border:1px solid #ddd;border-radius:24px;padding:10px 20px;font-size:14px;font-weight:600;color:#333;cursor:pointer}
+
+  .card{border-radius:18px;position:relative;overflow:hidden;background:linear-gradient(160deg,#4a0e22 0%,#33071a 55%,#2a0614 100%);color:#f6e9d8;padding:26px 24px}
+  .card::before{content:"";position:absolute;top:-80px;right:-80px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(202,160,90,.18) 0%,rgba(202,160,90,0) 70%)}
+  .card::after{content:"";position:absolute;bottom:-90px;left:-50px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,rgba(202,160,90,.12) 0%,rgba(202,160,90,0) 70%)}
+  .ch{display:flex;justify-content:space-between;align-items:flex-start;position:relative}
+  .ctitle{font-family:'Playfair Display',serif;font-size:24px;font-weight:700;color:#efc77a}
+  .csub{font-size:12px;color:#d8b78f;margin-top:3px;letter-spacing:1px;text-transform:uppercase}
+  .cname{font-family:'Playfair Display',serif;font-size:16px;color:#f6e9d8;margin-top:2px}
+  .stamps{display:flex;gap:10px;margin-top:22px;position:relative}
+  .stamp{flex:1;aspect-ratio:1/1;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid rgba(239,199,122,.45);background:rgba(246,233,216,.1)}
+  .stamp.on{background:#efc77a;border-color:#efc77a;color:#2a0614}
+  .stamp.gift{background:#efc77a;border-color:#efc77a}
+  .stamp span{font-family:'Playfair Display',serif;font-size:18px;color:#f6e9d8}
+  .stamp.on span{color:#2a0614}
+  .stampnote{font-size:12px;color:#c9a479;margin-top:10px;position:relative}
+  .boxes{display:flex;gap:12px;margin-top:18px;position:relative}
+  .box{flex:1;background:rgba(246,233,216,.06);border:1px solid rgba(239,199,122,.25);border-radius:12px;padding:12px 14px}
+  .box h4{margin:0 0 6px;font-size:12px;color:#efc77a;letter-spacing:.5px}
+  .box p{margin:0;font-size:13px;line-height:1.4;color:#f6e9d8}
+  .codebox{display:flex;align-items:center;gap:8px;margin-top:8px;background:rgba(239,199,122,.12);border-radius:8px;padding:8px 10px}
+  .codebox b{font-family:'Playfair Display',serif;font-size:16px;letter-spacing:1px;color:#efc77a;flex:1}
+  .copybtn{background:#efc77a;color:#2a0614;border:0;border-radius:14px;padding:5px 12px;font-size:11px;font-weight:700;cursor:pointer}
+  .signout{display:block;margin:18px auto 0;background:none;border:0;color:#888;font-size:13px;text-decoration:underline;cursor:pointer}
+  .herewrap{margin-top:18px;text-align:center;position:relative}
+  .herebtn{background:#efc77a;color:#2a0614;border:0;border-radius:22px;padding:11px 22px;font-size:14px;font-weight:700;cursor:pointer}
+  .herebtn[disabled]{opacity:.55;cursor:default}
+  .herenote{font-size:12px;color:#c9a479;margin-top:8px}
+  .msg{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px;text-align:center;font-size:14px;color:#555;line-height:1.5}
+  [hidden]{display:none!important}
+  .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#2b0d16;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;opacity:0;pointer-events:none;transition:.2s}
+  .toast.show{opacity:1}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div id="signin" class="signin" hidden>
+    <h1>Bhagavan Reward Card</h1>
+    <p>Sign in with the same account you use on the shop to see your card.</p>
+    <button class="gbtn" onclick="login()">Continue with Google</button>
+  </div>
+
+  <div id="loading" class="msg" hidden>Loading your card…</div>
+
+  <div id="none" class="msg" hidden>
+    You don't have a Reward Card yet. Buy ₹999 or more and ask in store, or we'll offer you one after your next order.
+  </div>
+
+  <div id="cardwrap">
+    <div class="card">
+      <div class="ch">
+        <div>
+          <div class="ctitle">Bhagavan Rewards</div>
+          <div class="csub">Reward Card</div>
+        </div>
+        <div style="text-align:right">
+          <div class="csub">member</div>
+          <div class="cname" id="cname">—</div>
+        </div>
+      </div>
+
+      <div class="stamps" id="stamps"></div>
+      <div class="stampnote" id="stampnote">6 visits · ₹200 minimum each · gift on the 6th</div>
+
+      <div class="boxes">
+        <div class="box">
+          <h4>YOUR GIFT</h4>
+          <p id="giftp">Complete 6 visits and pick anything worth up to ₹300 — free, on us.</p>
+        </div>
+        <div class="box">
+          <h4>YOUR REFERRAL CODE</h4>
+          <p>Share this with friends — when they join, you earn shop credit.</p>
+          <div class="codebox">
+            <b id="codeval">—</b>
+            <button class="copybtn" onclick="copyCode()">Copy</button>
+          </div>
+          <p style="margin-top:8px" id="creditp">Credit earned: ₹0</p>
+        </div>
+      </div>
+
+      <div class="herewrap">
+        <button class="herebtn" id="hereBtn" onclick="imHere()">I'm here — tick my visit</button>
+        <div class="herenote" id="hereNote">Tap this in store, after your bill is ₹200 or more. The shop will check and tick it.</div>
+      </div>
+    </div>
+  </div>
+  <button class="signout" id="signoutBtn" onclick="logout()" hidden>Sign out</button>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getFirestore, doc, onSnapshot, addDoc, collection, query, where, serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAKcuQ7nfFIXl_N0-7JJLXUwfaLh4XzIDA",
+  authDomain: "bhagavanimit.firebaseapp.com",
+  projectId: "bhagavanimit",
+  storageBucket: "bhagavanimit.firebasestorage.app",
+  messagingSenderId: "267390798729",
+  appId: "1:267390798729:web:768d483367cc853ff42f58"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const auth = getAuth(app);
+
+const $ = id => document.getElementById(id);
+const show = (id, on) => { $(id).hidden = !on; };
+
+function toast(msg) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 1800);
+}
+
+window.login = async () => {
+  try {
+    const gp = new GoogleAuthProvider();
+    gp.setCustomParameters({prompt: "select_account"});
+    await signInWithPopup(auth, gp);
+  } catch (e) { toast("Could not sign in. Please try again."); }
+};
+window.logout = () => signOut(auth);
+
+window.copyCode = () => {
+  const code = $("codeval").textContent;
+  if (!code || code === "—") return;
+  navigator.clipboard?.writeText(code).then(() => toast("Code copied")).catch(() => toast("Could not copy"));
+};
+
+let curData = null, curUser = null, curPending = false;
+
+function renderCard(data) {
+  curData = data;
+  $("cname").textContent = data.name || "Member";
+  const visits = Math.max(0, Math.min(5, Number(data.visits) || 0));
+  const giftClaimed = !!data.giftClaimed;
+
+  let html = "";
+  for (let n = 1; n <= 5; n++) {
+    const on = n <= visits;
+    html += `<div class="stamp${on ? " on" : ""}"><span>${n}</span></div>`;
+  }
+  html += `<div class="stamp gift" aria-label="Gift">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2a0614" stroke-width="2">
+      <path d="M20 12v9H4v-9"/><path d="M2 7h20v5H2z"/><path d="M12 22V7"/>
+      <path d="M12 7H7.5a2.5 2.5 0 010-5C11 2 12 7 12 7z"/>
+      <path d="M12 7h4.5a2.5 2.5 0 000-5C13 2 12 7 12 7z"/>
+    </svg></div>`;
+  $("stamps").innerHTML = html;
+
+  $("stampnote").textContent = giftClaimed
+    ? "Gift already claimed — thank you for visiting 6 times!"
+    : (visits >= 5 ? "You've earned your gift — ask in store to claim it!" : "6 visits · ₹200 minimum each · gift on the 6th");
+
+  $("codeval").textContent = data.code || "—";
+  const credit = Number(data.creditEarned || 0) - Number(data.creditUsed || 0);
+  $("creditp").textContent = "Credit earned: ₹" + Math.max(0, credit);
+
+  refreshHereBtn(giftClaimed, visits);
+}
+
+function refreshHereBtn(giftClaimed, visits) {
+  const btn = $("hereBtn"), note = $("hereNote");
+  if (giftClaimed) { btn.hidden = true; note.textContent = "You've already claimed your gift — thank you!"; return; }
+  btn.hidden = false;
+  if (curPending) { btn.disabled = true; btn.textContent = "Request sent — waiting for shop"; note.textContent = "The shop will check your bill and tick your visit."; }
+  else { btn.disabled = false; btn.textContent = "I'm here — tick my visit"; note.textContent = "Tap this in store, after your bill is ₹200 or more. The shop will check and tick it."; }
+}
+
+window.imHere = async () => {
+  if (!curUser || !curData) return;
+  if (curPending) return;
+  const btn = $("hereBtn");
+  btn.disabled = true; btn.textContent = "Sending…";
+  try {
+    await addDoc(collection(db, "rewardRequests"), {
+      uid: curUser.uid,
+      name: curData.name || curUser.displayName || "Member",
+      code: curData.code || "",
+      status: "pending",
+      createdAt: serverTimestamp()
+    });
+    toast("Sent — the shop will check and tick your visit.");
+  } catch (e) {
+    toast("Could not send. Please try again.");
+    btn.disabled = false; btn.textContent = "I'm here — tick my visit";
+  }
+};
+
+let unsub = null, unsubReq = null;
+onAuthStateChanged(auth, user => {
+  if (unsub) { unsub(); unsub = null; }
+  if (unsubReq) { unsubReq(); unsubReq = null; }
+  curUser = user;
+  if (!user) {
+    show("signin", true); show("loading", false); show("none", false); show("cardwrap", false); show("signoutBtn", false);
+    return;
+  }
+  show("signin", false); show("loading", true); show("none", false); show("cardwrap", false); show("signoutBtn", true);
+  unsub = onSnapshot(doc(db, "rewards", user.uid), snap => {
+    show("loading", false);
+    if (!snap.exists()) { show("none", true); show("cardwrap", false); return; }
+    show("none", false); show("cardwrap", true);
+    renderCard(snap.data());
+    if (!unsubReq) {
+      unsubReq = onSnapshot(query(collection(db, "rewardRequests"), where("uid", "==", user.uid), where("status", "==", "pending")), rs => {
+        curPending = !rs.empty;
+        if (curData) refreshHereBtn(!!curData.giftClaimed, Math.max(0, Math.min(5, Number(curData.visits) || 0)));
+      }, () => {});
+    }
+  }, () => { show("loading", false); show("none", true); });
+});
+</script>
+</body>
+</html>
