@@ -117,7 +117,7 @@
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getFirestore, doc, onSnapshot, addDoc, collection, query, where, serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getFirestore, doc, onSnapshot, setDoc, collection, query, where, serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import {getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 const firebaseConfig = {
@@ -204,13 +204,13 @@ window.imHere = async () => {
   const btn = $("hereBtn");
   btn.disabled = true; btn.textContent = "Sending…";
   try {
-    await addDoc(collection(db, "rewardRequests"), {
+    await setDoc(doc(db, "rewardRequests", curUser.uid), {
       uid: curUser.uid,
       name: curData.name || curUser.displayName || "Member",
       code: curData.code || "",
       status: "pending",
       createdAt: serverTimestamp()
-    });
+    }, {merge: true});
     toast("Sent — the shop will check and tick your visit.");
   } catch (e) {
     toast("Could not send. Please try again.");
