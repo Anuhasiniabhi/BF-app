@@ -1408,6 +1408,7 @@ function pinLookup(v) {
 document.addEventListener("input", e => {
   const t = e.target;
   if (t.id === "cphone" || t.id === "nphone" || t.id === "pcPhone" || t.id === "authPhone") { let d = t.value.replace(/\D/g, ""); if (d.length === 12 && d.startsWith("91")) d = d.slice(2); else if (d.length === 11 && d.startsWith("0")) d = d.slice(1); t.value = d.slice(0, 10); }
+  if (t.id === "cutr") { t.value = t.value.replace(/\D/g, "").slice(0, 12); }
   else if (t.id === "cpin") { t.value = t.value.replace(/\D/g, "").slice(0, 6); pinLookup(t.value); }
   else if (t.id === "cname") t.value = t.value.replace(/[0-9_@#$%^&*()+=\[\]{}<>\\|/~`!?;:,"]/g, "");
   if (["cname", "cphone", "caddr", "ctown", "cstate", "cpin"].includes(t.id)) t.closest(".f")?.classList.remove("bad");
