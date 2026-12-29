@@ -615,6 +615,7 @@ function card(p) {
   return `<article class="product" data-act="open" data-id="${esc(p.id)}"><button class="heart" data-act="wish" data-id="${esc(p.id)}" aria-pressed="${w}" aria-label="${w ? "Remove from wishlist" : "Add to wishlist"}">${w ? "♥" : "♡"}</button>
     <div class="pic${soldOut(p) ? " so" : ""}" data-act="open" data-id="${esc(p.id)}">${pic(p)}</div>
     <div class="details"><h3 data-act="open" data-id="${esc(p.id)}">${esc(p.name)}</h3><div class="muted">${esc(catLabel(p.cat))}</div>${ratingLine(p.id)}
+      <div class="stock ${soldOut(p) ? "out" : "in"}">${soldOut(p) ? "Out of stock" : Number.isFinite(p.qty) && p.qty <= 5 ? "Only " + p.qty + " left" : "In stock"}</div>
       <div class="bottom"><div class="prow"><span class="price">${money(p.price)}</span>${p.mrp > p.price ? `<s>${money(p.mrp)}</s><span class="off">${off}% OFF</span>` : ""}</div>
       <div data-actions="${esc(p.id)}">${actions(p)}</div></div></div></article>`;
 }
