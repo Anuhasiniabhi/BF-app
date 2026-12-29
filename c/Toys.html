@@ -464,10 +464,12 @@ const store = {
 };
 const LOGO = "/img/logo-v5.webp";
 const DEFAULT_CATS = [["Studs",""],["Chains",""],["Anklets",""],["Bindi",""],["Makeup",""],["Gifts",""]];
-const state = {products: [], categories: [], banners: [], cart: store.get("cart", {}), color: store.get("color", {}), wish: store.get("wish", []), cat: "", offers: false, loaded: false, mode: "cart", user: null, reviews: [], pd: null, rate: 0};
+const state = {products: [], categories: [], banners: [], cart: store.get("cart", {}), color: store.get("color", {}), size: store.get("size", {}), wish: store.get("wish", []), cat: "", offers: false, loaded: false, mode: "cart", user: null, reviews: [], pd: null, rate: 0};
 const find = id => state.products.find(p => p.id === id);
 const pcolors = p => Array.isArray(p && p.colors) ? p.colors.filter(c => typeof c === "string" && c.trim()).map(c => c.trim().slice(0, 24)).slice(0, 12) : [];
 const colorOf = id => { const p = find(id), c = state.color[id]; return p && c && pcolors(p).includes(c) ? c : ""; };
+const psizes = p => typeof (p && p.size) === "string" && p.size.trim() ? [...new Set(p.size.split(/[,;\n]/).map(s => s.trim().slice(0, 24)).filter(Boolean))].slice(0, 12) : [];
+const sizeOf = id => { const p = find(id), s = state.size[id]; return p && s && psizes(p).includes(s) ? s : ""; };
 const qty = id => state.cart[id] || 0;
 const discount = p => p.mrp > p.price ? Math.round((1 - p.price / p.mrp) * 100) : 0;
 const sub = () => Object.keys(state.cart).reduce((s, id) => s + (find(id)?.price || 0) * state.cart[id], 0);
@@ -797,6 +799,7 @@ function drawPd() {
       ${soldOut(p) ? "" : `<div class="stock in">${Number.isFinite(p.qty) && p.qty <= 5 ? "Only " + p.qty + " left" : "In stock"}</div>`}
       ${soldOut(p) ? `<div class="notify"><div id="nbox" hidden><input id="nphone" inputmode="numeric" maxlength="10" placeholder="Your 10 digit mobile number" value="${esc(String(store.get("customer", {}).phone || "").replace(/\D/g, "").slice(-10))}"><button type="button" data-act="notifysend">Send</button><div class="err2" id="nerr"></div></div></div>` : ""}
       ${pcolors(p).length ? `<div class="pcol" id="pcol"><div class="muted">Colour: <b id="pcolSel">${esc(colorOf(p.id) || "choose one")}</b></div><div>${pcolors(p).map(c => `<button type="button" data-act="color" data-id="${esc(p.id)}" data-c="${esc(c)}" class="${colorOf(p.id) === c ? "on" : ""}">${esc(c)}</button>`).join("")}</div></div>` : ""}
+      ${psizes(p).length ? `<div class="pcol" id="psz"><div class="muted">Size: <b id="pszSel">${esc(sizeOf(p.id) || "choose one")}</b></div><div>${psizes(p).map(s => `<button type="button" data-act="size" data-id="${esc(p.id)}" data-s="${esc(s)}" class="${sizeOf(p.id) === s ? "on" : ""}">${esc(s)}</button>`).join("")}</div></div>` : ""}
       ${p.desc ? `<h3>Product description</h3><p class="desc">${esc(p.desc)}</p>` : ""}
       <div class="pdact"><div data-actions="${esc(p.id)}" style="flex:1">${actions(p)}</div></div>
       <button class="wide2" data-act="cart">View cart &amp; checkout</button>
@@ -1002,7 +1005,8 @@ function updateBadges() {
 function setQty(id, n) {
   if (!ORDERS_OPEN && n > 0) { toast("Online ordering opens soon. You can browse for now."); return; }
   const pp = find(id);
-  if (pp && n > qty(id) && pcolors(pp).length && !colorOf(id)) { toast("Please choose a colour first"); if (state.pd !== id) nav("/p/" + encodeURIComponent(id)); return; } if (pp && Number.isFinite(pp.qty) && n > pp.qty) { n = pp.qty; toast(pp.qty > 0 ? "Only " + pp.qty + " available" : "Sold out"); }
+  if (pp && n > qty(id) && pcolors(pp).length && !colorOf(id)) { toast("Please choose a colour first"); if (state.pd !== id) nav("/p/" + encodeURIComponent(id)); return; }
+  if (pp && n > qty(id) && psizes(pp).length && !sizeOf(id)) { toast("Please choose a size first"); if (state.pd !== id) nav("/p/" + encodeURIComponent(id)); return; } if (pp && Number.isFinite(pp.qty) && n > pp.qty) { n = pp.qty; toast(pp.qty > 0 ? "Only " + pp.qty + " available" : "Sold out"); }
   if (n <= 0) delete state.cart[id]; else state.cart[id] = n;
   store.set("cart", state.cart); updateBadges(); refreshActions(id);
   if ($("overlay").style.display === "block") { if (state.mode === "cart") drawLines(); else if (state.mode === "wish") drawWishList(); }
@@ -1032,7 +1036,7 @@ function drawLines(first) {
   $("dTitle").textContent = ids.length ? `Your Cart (${itemCount()})` : "Your Cart";
   if (!ids.length) { $("lines").innerHTML = `<p class="muted" style="font-size:14px;padding:20px 0">Your cart is empty.</p><button class="wide" data-act="close">Continue shopping</button>`; $("checkout").innerHTML = ""; return; }
   const s = sub(), d = delivery(), total = s + d, need = FREE_DELIVERY_ABOVE - s;
-  $("lines").innerHTML = ids.map(id => { const p = find(id); return `<div class="line"><span><b>${esc(p.name)}</b>${colorOf(id) ? ` <small>(${esc(colorOf(id))})</small>` : ""}<br>${money(p.price)} × ${state.cart[id]} = <b>${money(p.price * state.cart[id])}</b><br><button class="rm" data-act="remove" data-id="${esc(id)}">Remove</button></span><span><button data-act="dec" data-id="${esc(id)}" aria-label="Remove one">−</button> ${state.cart[id]} <button data-act="inc" data-id="${esc(id)}" aria-label="Add one">＋</button></span></div>`; }).join("")
+  $("lines").innerHTML = ids.map(id => { const p = find(id), tag = [colorOf(id), sizeOf(id)].filter(Boolean).join(", "); return `<div class="line"><span><b>${esc(p.name)}</b>${tag ? ` <small>(${esc(tag)})</small>` : ""}<br>${money(p.price)} × ${state.cart[id]} = <b>${money(p.price * state.cart[id])}</b><br><button class="rm" data-act="remove" data-id="${esc(id)}">Remove</button></span><span><button data-act="dec" data-id="${esc(id)}" aria-label="Remove one">−</button> ${state.cart[id]} <button data-act="inc" data-id="${esc(id)}" aria-label="Add one">＋</button></span></div>`; }).join("")
     + (d && need > 0 ? `<div class="nudge">Add ${money(need)} more for free delivery.</div>` : "")
     + rewardNudgeHtml(s)
     + `<div class="sum"><div><span>Subtotal</span><span>${money(s)}</span></div><div><span>Shipping</span><span>${d ? money(d) : "Free"}</span></div><div class="t"><span>Total</span><span>${money(total)}</span></div></div>`;
@@ -1342,7 +1346,7 @@ function orderText(o, payText) {
   if (o.name) t += `\n\nName: ${o.name}\nPhone: ${o.phone}\nAddress: ${o.address}`;
   return t + (payText ? `\n\n${payText}` : "");
 }
-function cartItems() { return Object.keys(state.cart).filter(id => find(id)).map(id => { const p = find(id); const c = colorOf(id); return {id, name: p.name + (c ? " (" + c + ")" : ""), price: p.price, qty: state.cart[id], ...(c ? {color: c} : {})}; }); }
+function cartItems() { return Object.keys(state.cart).filter(id => find(id)).map(id => { const p = find(id); const c = colorOf(id), s = sizeOf(id), tag = [c, s].filter(Boolean).join(", "); return {id, name: p.name + (tag ? " (" + tag + ")" : ""), price: p.price, qty: state.cart[id], ...(c ? {color: c} : {}), ...(s ? {size: s} : {})}; }); }
 function showDone(o, payText, mainText) {
   state.mode = "done"; $("dTitle").textContent = "Order placed";
   $("dBody").innerHTML = `<div class="center"><div class="okmark">✓</div><h2 style="font:bold 24px Georgia;color:var(--wine);margin:0">Thank you, ${esc(o.name.split(" ")[0])}!</h2>
@@ -1464,6 +1468,7 @@ document.addEventListener("click", e => {
   switch (t.dataset.act) {
     case "thumb": setMainImg(t.dataset.s); break;
     case "color": { const p = find(id); if (p && pcolors(p).includes(t.dataset.c)) { state.color[id] = t.dataset.c; store.set("color", state.color); document.querySelectorAll("#pcol button").forEach(b => b.classList.toggle("on", b.dataset.c === t.dataset.c)); $("pcolSel").textContent = t.dataset.c; { const k = p.cmap && p.cmap[t.dataset.c]; if (k && GAL[id] && GAL[id][k - 1]) setMainImg(GAL[id][k - 1]); else if (GAL[id]) setMainImg(p.image); } if ($("lines") && state.mode === "cart") drawLines(); } break; }
+    case "size": { const p = find(id); if (p && psizes(p).includes(t.dataset.s)) { state.size[id] = t.dataset.s; store.set("size", state.size); document.querySelectorAll("#psz button").forEach(b => b.classList.toggle("on", b.dataset.s === t.dataset.s)); $("pszSel").textContent = t.dataset.s; if ($("lines") && state.mode === "cart") drawLines(); } break; }
     case "share": { const p = find(id); if (!p) break; const u = location.origin + "/p/" + encodeURIComponent(id); if (navigator.share) navigator.share({title: p.name, text: p.name + " - " + money(p.price), url: u}).catch(() => {}); else { try { navigator.clipboard.writeText(u); toast("Link copied"); } catch (x) { toast(u); } } break; }
     case "add": { setQty(id, qty(id) + 1); toast(`${find(id).name} added to cart`); break; }
     case "inc": setQty(id, qty(id) + 1); break;
