@@ -139,6 +139,14 @@ nav{display:flex;gap:25px;padding:14px;border-bottom:1px solid #eee;overflow:aut
 .rform textarea{width:100%;padding:12px;border:1px solid #d9c7a0;border-radius:9px;font-size:16px;font-family:inherit;background:var(--paper)}
 .err2{color:#b3261e;font-size:13px;min-height:18px}
 @media(max-width:760px){.pdgrid{grid-template-columns:1fr}.pdbox{padding:10px 12px 40px}.pdinfo h1{font-size:23px}}
+.pdsticky{display:none}
+@media(max-width:760px){
+.pdsticky{display:flex;position:fixed;left:0;right:0;bottom:62px;z-index:5;background:var(--paper);border-top:1px solid var(--gold);padding:10px 14px;align-items:center;gap:12px;box-shadow:0 -4px 14px #0003}
+.pdsticky .pdstprice{white-space:nowrap;font:bold 16px Georgia;color:var(--wine)}
+.pdsticky .pdstprice s{color:#999;font-weight:normal;font-size:12px;margin-left:5px}
+.pdsticky .stepck,.pdsticky .step{flex:1}
+.pdbox{padding-bottom:140px!important}
+}
 
 /* v10: velvet burgundy theme */
 body{background:radial-gradient(1100px 650px at 12% -8%,#8f1f45 0%,transparent 62%),radial-gradient(900px 600px at 105% 28%,#701437 0%,transparent 62%),radial-gradient(800px 500px at 0% 75%,#5a0f2a 0%,transparent 60%),linear-gradient(180deg,#4d0d22 0%,#380817 50%,#2a0511 100%);background-attachment:fixed;background-color:#3a0818}
@@ -819,6 +827,10 @@ function drawPd() {
       <button class="wide2" data-act="cart">View cart &amp; checkout</button>
       <p class="muted" style="margin-top:12px">Delivery ${money(DELIVERY_CHARGE)} · Free on ${money(FREE_DELIVERY_ABOVE)} and above</p>
     </div></div>
+    <div class="pdsticky" id="pdsticky">
+      <div class="pdstprice"><b>${money(p.price)}</b>${p.mrp > p.price ? `<s>${money(p.mrp)}</s>` : ""}</div>
+      <div data-actions="${esc(p.id)}" style="flex:1">${actions(p)}</div>
+    </div>
     ${recHtml(p)}
     <section class="revs"><h2>Customer reviews</h2><div id="pdSum"></div><div id="pdForm"></div><div id="pdList"></div></section>`;
   loadGal(p);
