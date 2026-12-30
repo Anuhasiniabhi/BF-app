@@ -509,7 +509,7 @@ function catLabel(name) { const c = catAll().find(c => c.name === name); return 
 function catParent(name) { const c = catAll().find(c => c.name === name); return c && c.parent ? c.parent : ""; }
 function catList() {
   const out = [], seen = new Set();
-  if (state.categories.length) state.categories.forEach(c => { if (c.name && !c.parent && !seen.has(c.name)) { seen.add(c.name); out.push({name: c.name, image: c.image || "", emoji: ""}); } });
+  if (state.categories.length) state.categories.forEach(c => { if (c.name && !c.parent && !c.hidden && !seen.has(c.name)) { seen.add(c.name); out.push({name: c.name, image: c.image || "", emoji: ""}); } });
   return out;
 }
 const tc = t => String(t == null ? "" : t).toLowerCase().replace(/(^|[\s(\-\/&])([a-z])/g, (m, a, b) => a + b.toUpperCase());
