@@ -673,7 +673,14 @@ state.view = "home";
 const catHash = n => n ? "/c/" + encodeURIComponent(n) : "/all";
 const toPath = h => String(h).replace(/^#/, "") || "/";
 function nav(h) { const p = toPath(h); if (location.pathname === p) route(); else { history.pushState(null, "", p); route(); } }
-function pickCat(name) { nav(catHash(name)); }
+function pickCat(name) {
+  const newTop = catParent(name) || name;
+  const curTop = state.cat ? (catParent(state.cat) || state.cat) : "";
+  const sameTree = !!state.cat && newTop === curTop;
+  const atTopItself = state.cat === curTop;
+  if (sameTree && !atTopItself) { history.replaceState(null, "", toPath(catHash(name))); route(); }
+  else nav(catHash(name));
+}
 function runSearch() { state.searchText = $("search").value.trim(); if (!state.searchText) { if (location.pathname.startsWith("/search")) nav("/all"); else $("search").focus(); return; } nav("/search"); }
 function bootOn() { if ($("boot")) return; const d = document.createElement("div"); d.id = "boot"; d.innerHTML = '<img src="' + LOGO + '" alt="" width="84" height="84"><p>Loading...</p>'; document.body.appendChild(d); setTimeout(bootOff, 9000); }
 function bootOff() { document.documentElement.classList.remove("bootp"); const d = $("boot"); if (d) d.remove(); }
