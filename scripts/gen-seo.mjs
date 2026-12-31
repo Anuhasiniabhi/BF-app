@@ -1,7 +1,7 @@
 // Builds sitemap.xml and static pages (p/<id>.html, c/<category>.html) from the live shop data.
 // Run by .github/workflows/seo.yml. Needs Node 18+. No secrets used: it reads public product data only.
 import fs from "node:fs";
-const SITE = "https://bhagavanstore.in", NAME = "Bhagavan Imitation and Gifts";
+const SITE = "https://bhagavanstore.in", NAME = "Anu Collection by Bhagavan Imitation and Gifts";
 const BASE = "https://firestore.googleapis.com/v1/projects/bhagavanimit/databases/(default)/documents/";
 const val = v => v == null ? undefined : v.stringValue ?? v.integerValue ?? v.doubleValue ?? v.booleanValue ?? undefined;
 async function list(col) {
