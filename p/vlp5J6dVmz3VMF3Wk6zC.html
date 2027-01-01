@@ -509,7 +509,7 @@ function catLabel(name) { const c = catAll().find(c => c.name === name); return 
 function catParent(name) { const c = catAll().find(c => c.name === name); return c && c.parent ? c.parent : ""; }
 function catList() {
   const out = [], seen = new Set();
-  if (state.categories.length) state.categories.forEach(c => { if (c.name && !c.parent && !c.hidden && !seen.has(c.name)) { seen.add(c.name); out.push({name: c.name, image: c.image || "", emoji: ""}); } });
+  if (state.categories.length) state.categories.forEach(c => { if (c.name && !c.parent && !c.hidden && !seen.has(c.name)) { seen.add(c.name); out.push({name: c.name, label: c.label || "", image: c.image || "", emoji: ""}); } });
   return out;
 }
 const tc = t => String(t == null ? "" : t).toLowerCase().replace(/(^|[\s(\-\/&])([a-z])/g, (m, a, b) => a + b.toUpperCase());
@@ -536,22 +536,22 @@ function renderCats() {
   renderStrip();
   { const el = $("cats"), n = catList().length; if (el) el.style.setProperty("--cc", catCols()); }
   const l = catList();
-  $("cats").innerHTML = l.map(c => `<button class="cat sq${state.cat === c.name ? " on" : ""}" data-act="cat" data-cat="${esc(c.name)}"><i>${c.image ? `<img class="bg" src="${esc(c.image)}" alt="" loading="lazy" decoding="async"><img class="fg" src="${esc(c.image)}" alt="" loading="lazy" decoding="async">` : `<b>${esc(c.name.trim().charAt(0).toUpperCase())}</b>`}</i><b class="nm">${esc(c.name)}</b></button>`).join("");
+  $("cats").innerHTML = l.map(c => `<button class="cat sq${state.cat === c.name ? " on" : ""}" data-act="cat" data-cat="${esc(c.name)}"><i>${c.image ? `<img class="bg" src="${esc(c.image)}" alt="" loading="lazy" decoding="async"><img class="fg" src="${esc(c.image)}" alt="" loading="lazy" decoding="async">` : `<b>${esc(c.name.trim().charAt(0).toUpperCase())}</b>`}</i><b class="nm">${esc(c.label || c.name)}</b></button>`).join("");
   if (!state.catsLoaded) $("cats").innerHTML = Array.from({length: 6}, () => `<div class="cat sq sk"></div>`).join("");
   $("mainnav").innerHTML = `<a href="#" data-act="home" class="${state.view === "home" ? "on" : ""}">Home</a>`
-    + l.slice(0, 5).map(c => `<a href="#" data-act="cat" data-cat="${esc(c.name)}" class="${state.cat === c.name ? "on" : ""}">${esc(c.name)}</a>`).join("")
+    + l.slice(0, 5).map(c => `<a href="#" data-act="cat" data-cat="${esc(c.name)}" class="${state.cat === c.name ? "on" : ""}">${esc(c.label || c.name)}</a>`).join("")
     + `<a href="/categories" class="${state.view === "cats" ? "on" : ""}">All Categories</a><a href="#" data-act="offers" class="${state.offers ? "on" : ""}">Offers</a><a href="#" data-act="goto" data-to="footer">Contact</a>`;
   glideNav();
-  $("footCats").innerHTML = l.slice(0, 6).map(c => `<button class="fl" data-act="cat" data-cat="${esc(c.name)}">${esc(c.name)}</button>`).join("");
+  $("footCats").innerHTML = l.slice(0, 6).map(c => `<button class="fl" data-act="cat" data-cat="${esc(c.name)}">${esc(c.label || c.name)}</button>`).join("");
   const sel = $("catfilter"), keep = state.cat;
-  sel.innerHTML = `<option value="">All categories</option>` + l.map(c => `<option value="${esc(c.name)}">${esc(c.name)}</option>` + kids(c.name).map(k => `<option value="${esc(k.name)}">&nbsp;&nbsp;- ${esc(k.label || k.name)}</option>`).join("")).join("");
+  sel.innerHTML = `<option value="">All categories</option>` + l.map(c => `<option value="${esc(c.name)}">${esc(c.label || c.name)}</option>` + kids(c.name).map(k => `<option value="${esc(k.name)}">&nbsp;&nbsp;- ${esc(k.label || k.name)}</option>`).join("")).join("");
   sel.value = (l.some(c => c.name === keep) || catAll().some(c => c.name === keep)) ? keep : "";
   renderSubs();
 }
 function renderSubs() {
   const el = $("subcats"); if (!el) return;
   const top = catParent(state.cat) || state.cat, ks = top ? kids(top) : [];
-  el.innerHTML = ks.length ? `<button class="sc${state.cat === top ? " on" : ""}" data-act="cat" data-cat="${esc(top)}">All ${esc(top)}</button>` + ks.map(k => `<button class="sc${state.cat === k.name ? " on" : ""}" data-act="cat" data-cat="${esc(k.name)}">${esc(k.label || k.name)}</button>`).join("") : "";
+  el.innerHTML = ks.length ? `<button class="sc${state.cat === top ? " on" : ""}" data-act="cat" data-cat="${esc(top)}">All ${esc(catLabel(top))}</button>` + ks.map(k => `<button class="sc${state.cat === k.name ? " on" : ""}" data-act="cat" data-cat="${esc(k.name)}">${esc(k.label || k.name)}</button>`).join("") : "";
   el.hidden = !ks.length;
   glidePill(el, ks.length);
 }
